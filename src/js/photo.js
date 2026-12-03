@@ -55,7 +55,60 @@ window.NB = window.NB || {};
     return '#' + h(r) + h(g) + h(b);
   }
 
-  function detectRules(gray, w, h) {
+  /* скільки темних пікселів лишається поза лінійками — тобто власне письма */
+function textInkRatio(gray, w, h, rules) {
+ var i, j, a, b, x, y;
+ if (!rules || !rules.lines || !rules.lines.positions) return null;
+ var paper = percentile(gray, 0.9);
+ var darkThr = Math.max(60, paper - 9);
+ var lineOff = Math.max((rules.lines.thickness || 2) + 2, Math.round((rules.lines.spacing || 30) * 0.25));
+ var yMask = new Uint8Array(h), xMask = new Uint8Array(w);
+ var lp = rules.lines.positions;
+ for (i = 0; i < lp.length; i++) {
+ a = Math.max(0, Math.round(lp[i]) - lineOff); b = Math.min(h - 1, Math.round(lp[i]) + lineOff);
+ for (j = a; j <= b; j++) yMask[j] = 1;
+ }
+ if (rules.cols && rules.cols.positions) {
+ var cp = rules.cols.positions;
+ var colOff = (rules.cols.thickness || 2) + 2;
+ for (i = 0; i < cp.length; i++) {
+ a = Math.max(0, Math.round(cp[i]) - colOff); b = Math.min(w - 1, Math.round(cp[i]) + colOff);
+ for (j = a; j <= b; j++) xMask[j] = 1;
+ }
+ }
+ var c = 0;
+ for (y = 0; y < h; y++) {
+ for (x = 0; x < w; x++) {
+ if (gray[y * w + x] < darkThr && !yMask[y] && !xMask[x]) c++;
+ }
+ }
+ return c / (w * h);
+}
+
+/* вертикальна лінія поля (зазвичай рожева) — за нею починається письмо */
+function detectMargin(gray, w, h) {
+ var paper = percentile(gray, 0.9);
+ var thr = Math.max(54, paper - 18);
+ var x0 = Math.max(2, Math.round(w * 0.04)), x1 = Math.max(x0 + 2, Math.round(w * 0.34));
+ var best = -1, bestC = 0;
+ function colCount(x) {
+ var c = 0;
+ for (var y = 0; y < h; y += 2) if (gray[y * w + x] < thr) c++;
+ return c;
+ }
+ for (var x = x0; x <= x1; x++) {
+ var c = colCount(x);
+ if (c > bestC) { bestC = c; best = x; }
+ }
+ if (best < 0) return null;
+ if (bestC < (h / 2) * 0.55) return null;
+ var nb = Math.max(bestC * 0.6, 1);
+ if (best - 6 >= 0 && colCount(best - 6) > nb) return null;
+ if (best + 6 < w && colCount(best + 6) > nb) return null;
+ return { x: best / w };
+}
+
+function detectRules(gray, w, h) {
     var i, x, y;
     var paper = percentile(gray, 0.9);
     var darkThr = paper - 9;
@@ -179,6 +232,7 @@ function analyse(img) {
 
  // лінійки сторінки: рахуємо ДО аналізу письма, щоб виключити їх зі штрихів
  result.rules = detectRules(gray, w, h);
+ result.margin = detectMargin(gray, w, h);
  // 1) лінійки та клітинки прибираємо за довгими серіями: справжній штрих рідко
  // простягається на третину аркуша, а лінія — на всю ширину
  var mask = new Uint8Array(w * h);
@@ -258,7 +312,20 @@ function analyse(img) {
 
  result.inkRatio = ink / (w * h);
  result.ok = ink > 60 && x1 >= 0;
- if (!result.ok) return result;
+ if (!result.ok) {
+ // навіть на чистому папері шукаємо лінійку — щоб узяти його фоном сторінки
+ try { result.rules = detectRules(gray, w, h); } catch (e) { result.rules = null; }
+ var RR = result.rules;
+ result.norm = {
+ lineSpacing: RR && RR.lines ? RR.lines.spacing / h : null,
+ firstLine: RR && RR.lines ? RR.lines.first / h : null,
+ colSpacing: RR && RR.cols ? RR.cols.spacing / w : null,
+ firstCol: RR && RR.cols ? RR.cols.first / w : null,
+ marginX: result.margin ? result.margin.x : null,
+ body: 0
+ };
+ return result;
+ }
 
  // прибираємо рамку сканера
  x0 = Math.min(w - 1, x0 + 1); y0 = Math.min(h - 1, y0 + 1);
@@ -394,6 +461,7 @@ function analyse(img) {
 
  // лінійки сторінки
     result.rules = detectRules(gray, w, h);
+    result.textRatio = textInkRatio(gray, w, h, result.rules);
 
     // прев’ю виділеного письма
     try {
@@ -421,10 +489,11 @@ function analyse(img) {
         firstLine: R.lines ? R.lines.first / h : null,
         colSpacing: R.cols ? R.cols.spacing / w : null,
         firstCol: R.cols ? R.cols.first / w : null,
+        marginX: result.margin ? result.margin.x : null,
         body: bodyH / h
       };
     } else {
-      result.norm = { lineSpacing: null, firstLine: null, colSpacing: null, firstCol: null, body: bodyH / h };
+      result.norm = { lineSpacing: null, firstLine: null, colSpacing: null, firstCol: null, marginX: result.margin ? result.margin.x : null, body: bodyH / h };
     }
     return result;
   }

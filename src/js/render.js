@@ -342,11 +342,15 @@ function paintHand(ctx, text, startX, y, sw, hand, targetW, stretch) {
  ctx.textAlign = 'left';
  ctx.lineJoin = 'round';
  ctx.lineCap = 'round';
+ // рядок теж «пливе» — не ідеально рівний, як від руки
+ var lseed = (hand.seed + (hand.line || 0) * 104729) | 0;
+ var lineDy = (rnd(lseed + 211) - 0.5) * hand.size * 0.05 * hand.live;
+ var yy = y + lineDy;
  var cx = startX, prevEnd = null, prevCh = '';
  for (i = 0; i < chars.length; i++) {
   var ch = chars[i], w = widths[i];
-  if (ch === ' ') { cx += w * k + extra; prevEnd = null; prevCh = ' '; continue; }
   var seed = (hand.seed + i * 7919 + (hand.line || 0) * 104729) | 0;
+  if (ch === ' ') { cx += w * k + extra + (rnd(seed + 173) - 0.5) * hand.size * 0.14 * hand.live; prevEnd = null; prevCh = ' '; continue; }
   var jx = (rnd(seed) - 0.5) * hand.size * 0.05 * hand.live;
   var jy = (rnd(seed + 31) - 0.5) * hand.size * 0.1 * hand.live;
   var rot = (rnd(seed + 67) - 0.5) * 0.09 * hand.live;
@@ -369,7 +373,7 @@ function paintHand(ctx, text, startX, y, sw, hand, targetW, stretch) {
    }
   }
   ctx.save();
-  ctx.translate(gx, y + jy);
+  ctx.translate(gx, yy + jy);
   ctx.rotate(rot);
   ctx.scale(k, sy);
   ctx.fillText(ch, 0, 0);

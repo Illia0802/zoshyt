@@ -377,6 +377,20 @@ function styleFrom(s, fonts) {
       return { say: describePage(pg, idx) };
     }
 
+    if (!explicit && words <= 8 && any(w, ['живіш', 'природніш', 'нерівніш', 'не так ідеально', 'як від руки', 'людяніш'])) {
+      return { say: 'Додаю письму живості — не ідеально рівно, як від руки.', plan: [{ op: 'hand', live: 0.78 }] };
+    }
+
+    if (!explicit && words <= 8 && any(w, ['рівніш', 'ідеальн', 'акуратн', 'каліграф', 'чекпурн']) &&
+      any(w, ['письм', 'почерк', 'рівн', 'зроби', 'зробити', 'пиши'])) {
+      return { say: 'Роблю письмо рівнішим.', plan: [{ op: 'hand', live: 0.22 }] };
+    }
+
+    if (!explicit && words <= 8 && any(w, ['сторінк', 'аркуш']) && any(w, ['стил', 'фото', 'почерк'])) {
+      if (!doc.photoStyle) return { say: 'Спершу натисніть 📷 біля поля вводу й дайте фото сторінки з бажаним стилем — далі я зроблю таку сторінку.' };
+      return { say: 'Роблю сторінку в стилі фото.', plan: [{ op: 'newStyledPage' }] };
+    }
+
     if (!explicit && shortCmd && any(w, ['нова сторінк', 'нову сторінк', 'додай сторінк', 'новий аркуш', 'додай аркуш', 'наступна сторінка', 'наступну сторінку', 'ще сторінку'])) {
       var paper = any(w, ['клітин', 'клет']) ? 'grid' : (any(w, ['лінійн', 'лінійк']) ? 'lined' : null);
       return {
@@ -517,6 +531,8 @@ var SYSTEM = [
  'move — {"op":"move","target":"selection|last","rows":2,"cols":0}',
  'duplicate — {"op":"duplicate","target":"last"}',
  'splitLines — {"op":"splitLines","target":"selection|last"} — розбити абзац на окремі рядки, щоб правити кожен рядок окремо.',
+'newStyledPage — {"op":"newStyledPage"} — додати ще одну сторінку в стилі завантаженого фото (папір і письмо).',
+'hand — {"op":"hand","live":0.75} — «живість» почерку: 0 — рівно, 1 — дуже нерівно, як від руки.',
  'delete — {"op":"delete","target":"selection|last"}',
  'undo / redo — {"op":"undo"}, {"op":"redo"}',
  'export — {"op":"export","kind":"png|pdf|json"}',
@@ -539,6 +555,8 @@ function brief(ctx) {
  var active = typeof c.active === 'number' ? c.active : (c.doc && c.doc.active) || 0;
  var out = [];
  out.push('Стан зошита: сторінок ' + pages.length + ', відкрита ' + (active + 1) + '-та.');
+ if (c.hand) out.push('Живість письма: ' + Math.round((c.hand.live == null ? 0.4 : c.hand.live) * 100) + '%.');
+ if (c.photoStyle) out.push('Стиль із фото: ' + (c.photoStyle.title || 'завантажено') + (c.photoStyle.paperMode === 'photo' ? ' (фон — папір із фото)' : ' (чистий папір, письмо за зразком)') + '.');
  var p = pages[active];
  if (p) {
   out.push('Папір: ' + (p.paper || 'lined') + ', ' + Math.round(p.w) + '×' + Math.round(p.h) + ' px, рядків на сторінці ' + maxRows(p) + ', ширина рядка ' + fullCols(p) + ' клітинок.');

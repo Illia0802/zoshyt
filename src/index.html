@@ -165,7 +165,14 @@
  </div>
  <div class="ai-log" id="aiLog" role="log" aria-live="polite"></div>
  <div class="ai-chips" id="aiChips"></div>
+ <div class="ai-stylerow" id="aiStyleRow" hidden>
+ <img class="ai-style-thumb" id="aiStyleThumb" alt="Зразок стилю з фото">
+ <div class="ai-style-meta"><b>стиль із фото</b><span id="aiStyleTxt">—</span></div>
+ <button class="ai-style-btn" id="aiStyleAgain" type="button" title="Ще одна сторінка в цьому стилі">＋ Сторінка</button>
+ <button class="ai-stylex" id="aiStyleClear" type="button" title="Забрати стиль" aria-label="Забрати стиль із фото">✕</button>
+ </div>
  <div class="ai-compose">
+ <button class="icon-btn ai-pick" id="aiStyleBtn" type="button" title="Стиль із фото сторінки" aria-label="Завантажити фото стилю">📷</button>
  <textarea id="aiInput" rows="1" placeholder="Надиктуйте текст або скажіть, що зробити…" aria-label="Повідомлення для Аішки" spellcheck="false"></textarea>
  <button class="btn primary sm ai-send" id="aiSend" type="button" title="Надіслати (Enter)" aria-label="Надіслати">↑</button>
  </div>
@@ -379,6 +386,7 @@
           <p>Перетягніть файл або натисніть, щоб вибрати</p>
         </div>
         <input type="file" id="photoInput" accept="image/*" hidden>
+ <input type="file" id="aiStyleFile" accept="image/*" hidden>
         <div id="photoResult" style="display:none;flex-direction:column;gap:12px"></div>
       </section>
 

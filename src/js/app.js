@@ -73,7 +73,7 @@ window.NB = window.NB || {};
   /* ---------- історія ---------- */
 
   function snapshot() {
-    return JSON.stringify({ pages: S.doc.pages, active: S.doc.active, defaults: S.doc.defaults, customFonts: S.doc.customFonts, hand: S.doc.hand, ink: S.doc.ink });
+    return JSON.stringify({ pages: S.doc.pages, active: S.doc.active, defaults: S.doc.defaults, customFonts: S.doc.customFonts, hand: S.doc.hand, ink: S.doc.ink, photoStyle: S.doc.photoStyle || null });
   }
 
   function pushHistory(snap) {
@@ -117,11 +117,12 @@ window.NB = window.NB || {};
     var d;
     try { d = JSON.parse(str); } catch (e) { return; }
     S.doc.pages = d.pages; S.doc.active = d.active; S.doc.defaults = d.defaults; S.doc.customFonts = d.customFonts || [];
+    S.doc.photoStyle = d.photoStyle || null;
     if (d.hand) { S.doc.hand = d.hand; NB.render.setHand(S.doc.hand); }
  if (d.ink) S.doc.ink = d.ink; else delete S.doc.ink;
     S.selected = null; S.editing = null; editor.classList.remove('on');
     NB.fonts.ensure(allFontIds()).then(preloadPages).then(function () {
-      buildPageList(); render(); sync(); saveSoon();
+      buildPageList(); render(); sync(); photoStyleUI(); saveSoon();
     });
   }
 
@@ -889,6 +890,10 @@ function buildInkUI() {
         if (Math.abs(cell - spacing) < Math.max(3, spacing * 0.25) && page.paper === 'lined') page.paper = 'grid';
       }
     }
+    if (!(n.colSpacing && n.firstCol) && n.marginX) {
+      var mx = NB.render.imageToPage(page, n.marginX, 0.5).x;
+      if (mx > 24 && mx < s.w * 0.45) page.marginX = Math.round(mx + 12);
+    }
     return true;
   }
 
@@ -1191,6 +1196,220 @@ function buildInkUI() {
     toast('Фото додано як сторінку');
   }
 
+  /* ---------- Аішка: папір і письмо з фото ---------- */
+
+  function penWord(hex) {
+    var m = /^#?([0-9a-f]{6})$/i.exec(String(hex || ''));
+    if (!m) return 'чорна паста';
+    var n = parseInt(m[1], 16), r = (n >> 16) & 255, g = (n >> 8) & 255, b = n & 255;
+    var mx = Math.max(r, g, b), mn = Math.min(r, g, b);
+    if (mx - mn < 20) return mx < 76 ? 'чорна паста' : (mx < 150 ? 'сіра паста' : 'світла паста');
+    if (b >= r && b >= g) return (b - Math.max(r, g) > 26) ? 'синя паста' : 'фіолетова паста';
+    if (r >= g && r >= b) return (g > b + 24) ? 'коричнева паста' : (b > g + 30 ? 'малинова паста' : 'червона паста');
+    if (g >= r && g >= b) return 'зелена паста';
+    return 'темна паста';
+  }
+
+  function mmLabel(px) {
+    var v = Math.round(NB.render.pxToMm(px) * 10) / 10;
+    return String(v).replace('.', ',');
+  }
+
+  function paperWord(p) {
+    if (p.paper === 'grid') return 'клітинка ' + mmLabel(p.cell) + ' мм';
+    if (p.paper === 'lined') return 'лінійка ' + mmLabel(p.line) + ' мм';
+    if (p.paper === 'dots') return 'крапки ' + mmLabel(p.cell) + ' мм';
+    return 'чистий папір';
+  }
+
+  function photoThumb(img) {
+    try {
+      var max = 72;
+      var iw = img.naturalWidth || img.width, ih = img.naturalHeight || img.height;
+      var k = Math.min(1, max / Math.max(iw, ih));
+      var c = document.createElement('canvas');
+      c.width = Math.max(1, Math.round(iw * k));
+      c.height = Math.max(1, Math.round(ih * k));
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      return c.toDataURL('image/jpeg', 0.74);
+    } catch (e) { return null; }
+  }
+
+  function photoStyleUI() {
+    if (!aiStyleRow) return;
+    var st = S.doc && S.doc.photoStyle;
+    if (!st) {
+      aiStyleRow.hidden = true;
+      if (aiStyleBtn) aiStyleBtn.classList.remove('on');
+      return;
+    }
+    if (aiStyleThumb) {
+      if (st.thumb) aiStyleThumb.src = st.thumb; else aiStyleThumb.removeAttribute('src');
+    }
+    if (aiStyleTxt) aiStyleTxt.textContent = st.title || 'стиль із фото';
+    aiStyleRow.hidden = false;
+    if (aiStyleBtn) aiStyleBtn.classList.add('on');
+  }
+
+  function photoStyleClear() {
+    if (!S.doc.photoStyle) return;
+    pushHistory();
+    S.doc.photoStyle = null;
+    photoStyleUI();
+    render(); sync(); saveSoon();
+    toast('Стиль із фото прибрано');
+    aiBubble('ai', 'Прибрала стиль із фото. Пишу як зазвичай.');
+  }
+
+  /* фото стає папером, якщо на ньому майже немає письма */
+  function photoLooksBlank(m) {
+    if (!m) return false;
+    if (!m.ok) return true;
+    if (m.textRatio != null) return m.textRatio < 0.003;
+    return !!(m.norm && m.norm.lineSpacing && m.inkRatio != null && m.inkRatio < 0.006);
+  }
+
+  function aiStylePenToDoc(st) {
+    S.doc.defaults.font = st.font || S.doc.defaults.font;
+    S.doc.defaults.color = st.color || S.doc.defaults.color;
+    S.doc.defaults.size = clamp(st.size || S.doc.defaults.size || 26, 6, 160);
+    S.doc.defaults.stroke = clamp(st.stroke || 0, 0, 2);
+    S.doc.hand = S.doc.hand || { link: true, live: 0.4 };
+    S.doc.hand.live = clamp(Math.max(S.doc.hand.live == null ? 0.4 : S.doc.hand.live, st.live || 0.55), 0, 1);
+    NB.render.setHand(S.doc.hand);
+  }
+
+  function aiStyleNewPage(st, base) {
+    var p = newPage();
+    if (base) {
+      ['paper', 'size', 'w', 'h', 'cell', 'line', 'marginX', 'marginY', 'marginRight', 'ruleColor', 'ruleW', 'marginLine', 'rulesOverBg', 'paperColor'].forEach(function (k) { if (base[k] !== undefined) p[k] = base[k]; });
+      p.showRules = base.showRules;
+      p.bg = JSON.parse(JSON.stringify(base.bg));
+    } else {
+      var sz = NB.render.size(activePage());
+      p.size = 'custom'; p.w = sz.w; p.h = sz.h;
+      p.paper = st.paper || 'lined';
+      var row = st.lineSpacing ? clamp(Math.round(st.lineSpacing * sz.h), 16, 80) : 30;
+      p.line = row;
+      p.cell = st.colSpacing ? clamp(Math.round(st.colSpacing * sz.w), 14, 80) : row;
+      if (st.firstLine) p.marginY = clamp(Math.round(st.firstLine * sz.h) - p.line, 0, Math.round(sz.h * 0.4));
+      if (st.marginX) p.marginX = clamp(Math.round(st.marginX * sz.w) + 12, 24, Math.round(sz.w * 0.45));
+      p.showRules = true;
+    }
+    p.photoStyle = st.id;
+    p.blocks = [];
+    return p;
+  }
+
+  function aiStyledPageAgain(fromUser) {
+    var st = S.doc.photoStyle;
+    if (!st) {
+      if (fromUser) aiBubble('ai', 'Спершу натисніть 📷 біля поля вводу й дайте фото сторінки — я візьму звідти папір і письмо.');
+      return false;
+    }
+    var base = null, i;
+    for (i = 0; i < S.doc.pages.length; i++) {
+      var pg = S.doc.pages[i];
+      if (pg.photoStyle === st.id && pg.bg && pg.bg.src) base = pg;
+    }
+    pushHistory();
+    var p = aiStyleNewPage(st, base);
+    S.doc.pages.splice(S.doc.active + 1, 0, p);
+    S.doc.active += 1;
+    S.selected = null; S.editing = null;
+    aiStylePenToDoc(st);
+    buildPageList(); render(); sync(); saveSoon();
+    if (fromUser) aiBubble('ai', 'Додала ще одну сторінку в тому ж стилі — ' + (st.title || 'як на фото') + '. Диктуйте текст.');
+    return true;
+  }
+
+  async function aiStyleFromPhoto(file) {
+    if (!file || !/^image\//.test(file.type)) { toast('Потрібне зображення', true); return; }
+    var url, img, m;
+    try {
+      url = await readAsDataURL(file);
+      img = await NB.render.loadImage(url);
+      m = NB.photo.analyse(img);
+    } catch (e) { toast('Не вдалося прочитати фото', true); return; }
+
+    var iw = img.naturalWidth || img.width, ih = img.naturalHeight || img.height;
+    var photoPaper = photoLooksBlank(m);
+    var paper = 'lined';
+    if (m.rules && m.rules.lines) paper = (m.rules.cols && m.rules.cols.spacing) ? 'grid' : 'lined';
+    if (photoPaper && !(m.rules && m.rules.lines)) paper = 'blank';
+
+    pushHistory();
+    var host = activePage();
+    var w = 794, h = 1123;
+    if (photoPaper) {
+      h = clamp(Math.round(w * ih / iw), 420, 1600);
+    } else {
+      var hs = NB.render.size(host);
+      w = Math.round(hs.w); h = Math.round(hs.h);
+    }
+    var p = newPage({ paper: paper, size: photoPaper ? 'custom' : host.size, w: w, h: h, marginX: 75, marginY: 64, marginRight: 46, cell: 18.9, line: 30 });
+    p.w = w; p.h = h;
+    if (photoPaper) {
+      p.bg = { src: url, w: iw, h: ih, fit: 'cover', rot: 0, scale: 1, dx: 0, dy: 0, opacity: 1, brightness: 1, contrast: 1 };
+      p.showRules = false; p.marginLine = false;
+      try { calibrate(p, m); } catch (e) {}
+      if (!(p.line > 12 && p.line < 90)) p.line = 30;
+      else p.marginY += p.line; // писати з першої лінійки фото, а не з проміжку над нею
+    } else if (m.norm && m.norm.lineSpacing) {
+      p.line = clamp(Math.round(m.norm.lineSpacing * h), 16, 80);
+      if (paper === 'grid') p.cell = clamp(Math.round(m.norm.colSpacing ? m.norm.colSpacing * w : p.line), 14, 80);
+      if (m.norm.firstLine) p.marginY = clamp(Math.round(m.norm.firstLine * h) - p.line, 0, Math.round(h * 0.4));
+      if (m.norm.marginX) p.marginX = clamp(Math.round(m.norm.marginX * w) + 12, 24, Math.round(w * 0.45));
+    }
+
+    var sheet = NB.render.size(p);
+    var lettered = m.ok && !photoPaper;
+    var bodyPx = lettered && m.norm && m.norm.body ? m.norm.body * sheet.h : 0;
+    var fsize = bodyPx > 0 ? clamp(Math.round(bodyPx / 0.5), 8, 120) : clamp(Math.round(S.doc.defaults.size || 26), 8, 120);
+    var color = lettered && m.color ? m.color : (S.doc.defaults.color || '#1f3a6e');
+    var font = null;
+    if (lettered) { try { var ranked = NB.fonts.rank(m); if (ranked && ranked[0]) font = ranked[0].font.id; } catch (e) {} }
+    var stroke = lettered ? clamp(Math.round((m.weight || 0) * 35) / 100, 0, 1.6) : 0;
+    var live = photoPaper ? 0.55 : 0.72;
+    var st = {
+      id: 'ps' + Date.now().toString(36),
+      title: '',
+      pen: penWord(color),
+      color: color,
+      font: font || S.doc.defaults.font || 'Caveat',
+      size: fsize,
+      stroke: stroke,
+      live: live,
+      paper: p.paper,
+      lineSpacing: m.norm ? m.norm.lineSpacing : null,
+      colSpacing: m.norm ? m.norm.colSpacing : null,
+      firstLine: m.norm ? m.norm.firstLine : null,
+      marginX: m.norm ? m.norm.marginX : null,
+      paperMode: photoPaper ? 'photo' : 'clean',
+      slant: lettered ? Math.round(m.slant) : null,
+      thumb: photoThumb(img),
+      at: Date.now()
+    };
+    st.title = [st.pen, photoPaper ? 'папір із фото' : paperWord(p), st.slant != null ? 'нахил ' + st.slant + '°' : ''].filter(Boolean).join(' · ');
+    p.photoStyle = st.id;
+
+    S.doc.pages.splice(S.doc.active + 1, 0, p);
+    S.doc.active += 1;
+    S.selected = null; S.editing = null;
+    aiStylePenToDoc(st);
+    S.doc.photoStyle = st;
+    photoStyleUI();
+    buildPageList(); render(); sync(); saveSoon();
+    toast('Сторінку в стилі фото створено');
+
+    var hi = 'Бачу: ' + st.title + '. ';
+    hi += photoPaper ? 'Беру цей папір як фон сторінки. ' : 'Папір — чистий, письмо — як на фото. ';
+    hi += 'Живість письма ' + Math.round(S.doc.hand.live * 100) + '% — не ідеально рівно, як від руки. ';
+    hi += 'Диктуйте текст — і я напишу його на цій сторінці.';
+    if (!S.doc.hand.link) hi += ' Увімкніть «Зв’язки літер», щоб літери злипалися, як у рукописі.';
+    aiBubble('ai', hi);
+  }
+
   /* ---------- інспектор ---------- */
 
   function sync() {
@@ -1313,7 +1532,7 @@ function buildInkUI() {
 
  function updateEmptyHint() {
  var box = $('#stageEmpty');
- if (!box) return;
+ if (!box || !S.doc) return;
  var page = S.doc.pages[S.doc.active];
  var empty = !!(page && (!page.blocks || !page.blocks.length) && !(page.ink && page.ink.length) && !S.editing);
  box.hidden = !empty || S.hideHint;
@@ -1370,6 +1589,7 @@ function buildInkUI() {
 /* ---------- Аішка: помічниця з письма ---------- */
 
 var aiDock = null, aiFab = null, aiLog = null, aiInput = null, aiChips = null;
+var aiStyleRow = null, aiStyleBtn = null, aiStyleThumb = null, aiStyleTxt = null;
 var aiState = { greeted: false, busy: false };
 
 function aiPlural(n, one, few, many) {
@@ -1380,7 +1600,7 @@ function aiPlural(n, one, few, many) {
 }
 
 function aiCtx() {
- return { pages: S.doc.pages, active: S.doc.active, selected: S.selected, defaults: S.doc.defaults, fonts: NB.fonts.list() };
+ return { pages: S.doc.pages, active: S.doc.active, selected: S.selected, defaults: S.doc.defaults, fonts: NB.fonts.list(), hand: S.doc.hand, photoStyle: S.doc.photoStyle || null };
 }
 
 function aiBubble(who, text) {
@@ -1526,6 +1746,7 @@ function aiSummary(res) {
  if (res.written) out.push('Написала ' + res.written + ' ' + aiPlural(res.written, 'абзац', 'абзаци', 'абзаців') + ' на сторінці ' + (S.doc.active + 1) + '.');
  if (res.pages) out.push('Додала ' + res.pages + ' ' + aiPlural(res.pages, 'сторінку', 'сторінки', 'сторінок') + '.');
  if (res.styled) out.push('Оновила ' + res.styled + ' ' + aiPlural(res.styled, 'напис', 'написи', 'написів') + '.');
+ if (res.handed) out.push('Пожвавила письмо — не ідеально рівно, як від руки.');
  return out.join(' ');
 }
 
@@ -1587,6 +1808,12 @@ function aiExecute(plan, done) {
  S.doc.active = clamp(S.doc.active >= n ? S.doc.active - 1 : S.doc.active, 0, S.doc.pages.length - 1);
  S.selected = null;
  }
+ }
+ else if (op.op === 'newStyledPage') { if (aiStyledPageAgain(false)) res.pages++; }
+ else if (op.op === 'hand') {
+ S.doc.hand.live = clamp(op.live == null ? 0.7 : op.live, 0, 1);
+ NB.render.setHand(S.doc.hand);
+ res.handed = true;
  }
  else if (op.op === 'undo') { undo(); }
  else if (op.op === 'redo') { redo(); }
@@ -1663,6 +1890,7 @@ function aiSendText(text) {
 
 function bindAI() {
  aiDock = $('#aiDock'); aiFab = $('#aiFab'); aiLog = $('#aiLog'); aiInput = $('#aiInput'); aiChips = $('#aiChips');
+ aiStyleRow = $('#aiStyleRow'); aiStyleBtn = $('#aiStyleBtn'); aiStyleThumb = $('#aiStyleThumb'); aiStyleTxt = $('#aiStyleTxt');
  if (!aiDock || !aiFab) return;
  aiFab.addEventListener('click', function () { hideHint(); aiOpenPanel(aiDock.hidden); });
  var close = $('#aiClose');
@@ -1716,6 +1944,35 @@ function bindAI() {
  });
  if (modelSel) modelSel.addEventListener('change', function () { NB.ai.model(modelSel.value); });
  aiInput.addEventListener('input', aiAutoGrow);
+ var styleFile = $('#aiStyleFile');
+ if (aiStyleBtn && styleFile) {
+ aiStyleBtn.addEventListener('click', function () { styleFile.click(); });
+ styleFile.addEventListener('change', function (e) {
+ var f = e.target.files && e.target.files[0];
+ e.target.value = '';
+ if (f) aiStyleFromPhoto(f);
+ });
+ }
+ var styleAgain = $('#aiStyleAgain');
+ if (styleAgain) styleAgain.addEventListener('click', function () { aiStyledPageAgain(true); });
+ var styleClear = $('#aiStyleClear');
+ if (styleClear) styleClear.addEventListener('click', photoStyleClear);
+ if (aiDock) {
+ ['dragenter', 'dragover'].forEach(function (ev) {
+ aiDock.addEventListener(ev, function (e) {
+ if (!e.dataTransfer || !e.dataTransfer.types || e.dataTransfer.types.indexOf('Files') < 0) return;
+ e.preventDefault(); aiDock.classList.add('drop');
+ });
+ });
+ aiDock.addEventListener('dragleave', function (e) { if (!aiDock.contains(e.relatedTarget)) aiDock.classList.remove('drop'); });
+ aiDock.addEventListener('drop', function (e) {
+ if (!e.dataTransfer || !e.dataTransfer.files || !e.dataTransfer.files[0]) return;
+ e.preventDefault(); aiDock.classList.remove('drop');
+ var f = e.dataTransfer.files[0];
+ if (/^image\//.test(f.type)) aiStyleFromPhoto(f);
+ });
+ }
+ photoStyleUI();
 }
 
 function hideHint() {
@@ -1869,7 +2126,7 @@ function printPages() {
   }
 
   function exportProject() {
-    var payload = JSON.stringify({ version: 1, pages: S.doc.pages, active: S.doc.active, defaults: S.doc.defaults, customFonts: S.doc.customFonts, hand: S.doc.hand, ink: S.doc.ink });
+    var payload = JSON.stringify({ version: 1, pages: S.doc.pages, active: S.doc.active, defaults: S.doc.defaults, customFonts: S.doc.customFonts, hand: S.doc.hand, ink: S.doc.ink, photoStyle: S.doc.photoStyle || null });
     downloadBlob(new Blob([payload], { type: 'application/json' }), 'zoshyt-project.json');
     toast('Проєкт збережено');
   }
@@ -1886,6 +2143,7 @@ function printPages() {
  inkPrefs();
       S.doc.defaults = d.defaults || S.doc.defaults;
       S.doc.customFonts = d.customFonts || [];
+      S.doc.photoStyle = d.photoStyle || null;
       if (d.hand) { S.doc.hand = { link: d.hand.link !== false, live: d.hand.live == null ? 0.4 : Math.max(0, Math.min(1, Number(d.hand.live) || 0)) }; NB.render.setHand(S.doc.hand); }
       S.selected = null; S.editing = null;
       for (var i = 0; i < S.doc.customFonts.length; i++) {
@@ -1895,7 +2153,7 @@ function printPages() {
       await preloadPages();
       await NB.fonts.ensure(allFontIds());
       S.doc.pages.forEach(function (p) { if (!Array.isArray(p.ink)) p.ink = []; });
- buildPageList(); buildFontGrid(); render(); sync(); saveSoon();
+ buildPageList(); buildFontGrid(); render(); sync(); photoStyleUI(); saveSoon();
       toast('Проєкт відкрито');
     } catch (e) {
       toast('Не вдалося відкрити файл проєкту', true);
@@ -2739,6 +2997,7 @@ async function init() {
     NB.render.setHand(S.doc.hand);
     S.doc.customFonts = S.doc.customFonts || [];
     S.doc.pages.forEach(function (p) { if (!Array.isArray(p.ink)) p.ink = []; });
+ photoStyleUI();
  inkPrefs();
  S.doc.active = clamp(S.doc.active || 0, 0, S.doc.pages.length - 1);
 
