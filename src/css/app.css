@@ -354,4 +354,10 @@ input[type=color]::-webkit-color-swatch-wrapper{padding:0}
 #btnInstall svg{width:16px;height:16px;flex:0 0 auto}
 .install-steps{margin:6px 0 0;padding-left:20px}
 .install-steps li{margin:5px 0}
+.dl-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px;margin-top:12px}
+.dl{display:flex;flex-direction:column;gap:2px;padding:10px 12px;border:1px solid var(--line-2);border-radius:10px;background:#fff;text-decoration:none;color:var(--ink);transition:border-color .15s,box-shadow .15s}
+.dl:hover{border-color:var(--ink-2);box-shadow:0 4px 14px rgba(31,77,115,.12)}
+.dl b{font-size:13px}
+.dl span{font-size:11.5px;color:var(--muted)}
+.dl-note{font-size:11.5px;color:var(--muted);margin-top:10px}
 #installDone{color:#2f6b46;font-weight:600}

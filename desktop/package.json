@@ -1,0 +1,74 @@
+{
+  "name": "zoshyt-desktop",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Зошит — рукописний текст на папері",
+  "author": "Illia Bondar",
+  "license": "MIT",
+  "main": "main.js",
+  "scripts": {
+    "prepare": "node prepare.mjs",
+    "start": "npm run prepare && electron .",
+    "dist:win": "npm run prepare && electron-builder --win portable --x64",
+    "dist:dir": "npm run prepare && electron-builder --win dir --x64"
+  },
+  "devDependencies": {
+    "electron": "^45.6.0",
+    "electron-builder": "^26.18.0"
+  },
+  "build": {
+    "appId": "dev.illia.zoshyt",
+    "productName": "Зошит",
+    "copyright": "© Illia Bondar",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "main.js",
+      "web/**/*"
+    ],
+    "asar": true,
+    "win": {
+      "icon": "build/icon.ico",
+      "target": [
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "portable": {
+      "artifactName": "Zoshyt-win-${arch}.${ext}"
+    },
+    "mac": {
+      "icon": "build/icon.png",
+      "category": "public.app-category.productivity",
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "arm64",
+            "x64"
+          ]
+        }
+      ],
+      "artifactName": "Zoshyt-mac-${arch}.${ext}"
+    },
+    "linux": {
+      "icon": "build/icon.png",
+      "category": "Office",
+      "target": [
+        {
+          "target": "AppImage",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "artifactName": "Zoshyt-linux-${arch}.${ext}"
+    }
+  }
+}

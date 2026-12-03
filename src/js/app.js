@@ -1757,7 +1757,14 @@ function hideHint() {
   /* ---------- експорт ---------- */
 
   function downloadBlob(blob, name) {
-    var url = URL.createObjectURL(blob);
+     if (window.NB && NB.native && NB.native.save) {
+  NB.native.save(blob, name).catch(function () { downloadBlobWeb(blob, name); });
+  return;
+ }
+ downloadBlobWeb(blob, name);
+}
+function downloadBlobWeb(blob, name) {
+ var url = URL.createObjectURL(blob);
     var a = document.createElement('a');
     a.href = url; a.download = name;
     document.body.appendChild(a); a.click();
@@ -1774,9 +1781,77 @@ function hideHint() {
     }, 'image/png');
   }
 
-  function printPages() {
+  /* PDF без системного друку: сторінки як JPEG — працює і в браузері, і на телефоні */
+function dataUrlBytes(url) {
+ var b64 = url.slice(url.indexOf(',') + 1);
+ var bin = atob(b64);
+ var u8 = new Uint8Array(bin.length);
+ for (var i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+ return u8;
+}
+
+function pdfBlob(done, fail) {
+ try {
+  NB.render.setHand(S.doc.hand);
+  var pages = S.doc.pages.slice();
+  var N = pages.length;
+  if (!N) throw new Error('empty');
+  var enc = new TextEncoder();
+  var parts = [], len = 0, offsets = {};
+  function raw(u8) { parts.push(u8); len += u8.length; }
+  function txt(s) { raw(enc.encode(s)); }
+  function begin(id) { offsets[id] = len; txt(id + ' 0 obj\n'); }
+  function end() { txt('endobj\n'); }
+  var size = 3 + N * 3;
+  function assemble() {
+   var startxref = len;
+   txt('xref\n0 ' + size + '\n0000000000 65535 f \n');
+   for (var k = 1; k < size; k++) {
+    var o = offsets[k];
+    txt((o == null ? '0000000000' : String(o).padStart(10, '0')) + ' 00000 ' + (o == null ? 'f' : 'n') + ' \n');
+   }
+   txt('trailer\n<< /Size ' + size + ' /Root 1 0 R >>\nstartxref\n' + startxref + '\n%%EOF\n');
+   done(new Blob(parts, { type: 'application/pdf' }));
+  }
+  var kids = [];
+  for (var i = 0; i < N; i++) kids.push((3 + i * 3) + ' 0 R');
+  txt('%PDF-1.4\n');
+  raw(new Uint8Array([0x25, 0xe2, 0xe3, 0xcf, 0xd3, 0x0a]));
+  begin(1); txt('<< /Type /Catalog /Pages 2 0 R >>\n'); end();
+  begin(2); txt('<< /Type /Pages /Kids [' + kids.join(' ') + '] /Count ' + N + ' >>\n'); end();
+  var idx = 0;
+  function step() {
+   if (idx >= N) return assemble();
+   var page = pages[idx];
+   var cv = NB.render.renderToCanvas(page, 2);
+   var jpeg = dataUrlBytes(cv.toDataURL('image/jpeg', 0.95));
+   var sz = NB.render.size(page);
+   var W = +(sz.w * 0.75).toFixed(2), H = +(sz.h * 0.75).toFixed(2);
+   var pid = 3 + idx * 3, cid = pid + 1, iid = pid + 2;
+   var content = 'q ' + W + ' 0 0 ' + H + ' 0 0 cm /Im0 Do Q\n';
+   begin(pid);
+   txt('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ' + W + ' ' + H + '] /Resources << /XObject << /Im0 ' + iid + ' 0 R >> >> /Contents ' + cid + ' 0 R >>\n');
+   end();
+   begin(cid); txt('<< /Length ' + content.length + ' >>\nstream\n' + content + 'endstream\n'); end();
+   begin(iid);
+   txt('<< /Type /XObject /Subtype /Image /Width ' + cv.width + ' /Height ' + cv.height + ' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ' + jpeg.length + ' >>\nstream\n');
+   raw(jpeg); txt('\nendstream\n'); end();
+   idx++;
+   setTimeout(step, 0);
+  }
+  step();
+ } catch (e) { if (fail) fail(e); }
+}
+NB._pdfBlob = pdfBlob;
+
+function printPages() {
     NB.render.setHand(S.doc.hand);
-    var win = window.open('', '_blank');
+     if (window.NB && NB.native && NB.native.save) {
+  toast('Готую PDF…');
+  pdfBlob(function (blob) { downloadBlob(blob, 'zoshyt.pdf'); toast('PDF готовий'); }, function () { toast('Не вдалося зробити PDF', true); });
+  return;
+ }
+ var win = window.open('', '_blank');
     if (!win) { toast('Дозвольте спливаючі вікна, щоб зберегти PDF', true); return; }
     var parts = [];
     parts.push('<!doctype html><html lang="uk"><head><meta charset="utf-8"><title>Зошит</title>');
@@ -2583,6 +2658,15 @@ function isStandalone() {
  return !!((window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true);
 }
 function isIos() { return /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); }
+/* ---------- завантаження справжніх застосунків ---------- */
+function initDownloads() {
+ var b = $('#btnDownload'), m = $('#downloadModal');
+ if (!b || !m) return;
+ b.addEventListener('click', function () { m.classList.add('on'); });
+ $$('[data-close-download]').forEach(function (x) { x.addEventListener('click', function () { m.classList.remove('on'); }); });
+ m.addEventListener('click', function (e) { if (e.target === m) m.classList.remove('on'); });
+}
+
 function initPwa() {
  var btn = $('#btnInstall'), help = $('#installHelp'), done = $('#installDone');
  var installed = isStandalone();
@@ -2676,6 +2760,7 @@ async function init() {
     syncInk();
  canvas.style.cursor = 'text';
  initPwa();
+initDownloads();
   }
 
   NB.app = { S: S, buildPageList: buildPageList, saveSoon: saveSoon, applyFont: applyFont, render: render, sync: sync, init: init, selfTest: selfTest, debugEditor: debugEditor, aiSend: aiSendText, aiOpen: aiOpenPanel, pwa: { installed: isStandalone, canInstall: function () { return !!pwaPrompt; } } };

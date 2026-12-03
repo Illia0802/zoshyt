@@ -1,0 +1,12 @@
+{
+  "appId": "dev.illia.zoshyt",
+  "appName": "Зошит",
+  "webDir": "www",
+  "android": {
+    "backgroundColor": "#efece5",
+    "allowMixedContent": false
+  },
+  "server": {
+    "androidScheme": "https"
+  }
+}

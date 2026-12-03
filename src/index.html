@@ -62,6 +62,10 @@
 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v11"/><path d="M7.5 9.5L12 14l4.5-4.5"/><path d="M5 20h14"/></svg>
 <span class="btn-tx">Встановити</span>
 </button>
+<button class="btn ghost" id="btnDownload" title="Завантажити застосунок для комп’ютера або телефона">
+ <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v11"/><path d="M7.5 9.5L12 14l4.5-4.5"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+ <span class="btn-tx">Завантажити</span>
+</button>
 <label class="btn ghost" for="pageInput" title="Завантажити власні сторінки">
       <span aria-hidden="true">＋</span> <span class="btn-tx">Сторінки</span>
     </label>
@@ -403,7 +407,7 @@
         <li>Збереження: <b>Ctrl</b>+<b>S</b>, проєкт файлом — кнопки <b>.json</b> під списком сторінок.</li>
     </ul>
     <h3 id="installHelp">Застосунок на телефоні й комп’ютері</h3>
-<p>Зошит можна встановити як звичайний застосунок: іконка на робочому столі чи екрані «Домівки», окреме вікно без адресного рядка й робота без інтернету.</p>
+<p>Зошит можна встановити як звичайний застосунок: іконка на робочому столі чи екрані «Домівки», окреме вікно без адресного рядка й робота без інтернету. Для комп’ютера й Android є готові файли — кнопка <b>«Завантажити»</b> у шапці.</p>
 <ul class="install-steps">
 <li><b>Комп’ютер (Chrome, Edge):</b> кнопка <b>«Встановити»</b> у шапці або іконка встановлення в адресному рядку → «Встановити».</li>
 <li><b>Safari на Mac:</b> меню «Файл» → «Додати до Dock».</li>
@@ -430,6 +434,40 @@
       <button class="btn primary" data-close-help>Зрозуміло</button>
     </div>
   </div>
+</div>
+
+<div class="modal" id="downloadModal" role="dialog" aria-modal="true" aria-labelledby="downloadTitle">
+ <div class="modal-card">
+ <h2 id="downloadTitle">Завантажити «Зошит»</h2>
+ <p>Справжній застосунок, а не ярлик у браузері: своє вікно зверху без адресного рядка, своя іконка в меню «Пуск» чи на телефоні, повна робота без інтернету.</p>
+ <div class="dl-grid">
+ <a class="dl" href="https://github.com/Illia0802/zoshyt/releases/latest/download/Zoshyt-win-x64.exe">
+ <b>Windows</b><span>.exe · 64‑біт · один файл, без інсталятора</span>
+ </a>
+ <a class="dl" href="https://github.com/Illia0802/zoshyt/releases/latest/download/Zoshyt-android.apk">
+ <b>Android</b><span>.apk · телефони й планшети</span>
+ </a>
+ <a class="dl" href="https://github.com/Illia0802/zoshyt/releases/latest/download/Zoshyt-mac-arm64.dmg">
+ <b>macOS</b><span>.dmg · Apple Silicon (M1–M4)</span>
+ </a>
+ <a class="dl" href="https://github.com/Illia0802/zoshyt/releases/latest/download/Zoshyt-mac-x64.dmg">
+ <b>macOS</b><span>.dmg · Intel</span>
+ </a>
+ <a class="dl" href="https://github.com/Illia0802/zoshyt/releases/latest/download/Zoshyt-linux-x64.AppImage">
+ <b>Linux</b><span>.AppImage · 64‑біт</span>
+ </a>
+ <a class="dl" href="https://github.com/Illia0802/zoshyt/releases/latest">
+ <b>Усі версії</b><span>сторінка релізів на GitHub</span>
+ </a>
+ </div>
+ <h3>iPhone, iPad і браузер</h3>
+ <p>Для Safari, Chrome та Edge «Зошит» ставиться як застосунок просто з сайту — кнопка <b>«Встановити»</b> у шапці або «Додати на екран «Домівки»».</p>
+ <h3>Попередження системи</h3>
+ <p>Файли поки без платного сертифіката підпису. Windows: «Докладніше» → «Все одно запустити». macOS: правий клік по файлу → «Відкрити». Android: «Встановити з невідомого джерела» для браузера.</p>
+ <div class="row" style="justify-content:flex-end;margin-top:16px">
+ <button class="btn primary" data-close-download>Гаразд</button>
+ </div>
+ </div>
 </div>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>

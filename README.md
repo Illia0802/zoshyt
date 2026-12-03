@@ -23,6 +23,38 @@
 
 Після встановлення сторінка, шрифти й іконки беруться з кешу service worker, тому застосунок відкривається офлайн, а проєкт зберігається на пристрої. Коли є інтернет, оновлення підтягуються з сайту.
 
+## Готові застосунки (.exe, .apk, .dmg)
+
+Окрім PWA, «Зошит» збирається як справжні нативні застосунки: своє вікно, своя іконка в «Пуску» чи на телефоні, повна робота без інтернету.
+
+- **Windows** — `Zoshyt-win-x64.exe`, один файл без інсталятора.
+- **Android** — `Zoshyt-android.apk` для телефонів і планшетів.
+- **macOS** — `Zoshyt-mac-arm64.dmg` (Apple Silicon) і `Zoshyt-mac-x64.dmg` (Intel).
+- **Linux** — `Zoshyt-linux-x64.AppImage`.
+
+Усі файли: https://github.com/Illia0802/zoshyt/releases/latest — туди ж веде кнопка **Завантажити** у шапці сайту.
+
+Файли поки без платного сертифіката підпису, тому система може попередити: Windows — «Докладніше» → «Все одно запустити»; macOS — правий клік по файлу → «Відкрити»; Android — дозволити встановлення з невідомого джерела для браузера.
+
+### Як зібрати самому
+
+Потрібні Node 20+, Java 21 (JBR з Android Studio) і Android SDK 37.
+
+```powershell
+cd desktop
+npm ci
+npm run dist:win   # dist\Zoshyt-1.0.0-win-x64.exe
+npm run dist:dir   # швидка тека з застосунком для перевірки
+
+cd ..\mobile
+npm ci
+node prepare.mjs         # копіює збірку в www\ і збирає native.js
+npx cap sync android     # переносить www\ в android\
+cd android
+.\gradlew.bat assembleDebug   # app\build\outputs\apk\debug\app-debug.apk
+```
+
+
 ## Що вміє
 
 ### Телефон і планшет
@@ -124,6 +156,8 @@ src/
  pwa/ манифест, service worker, іконки застосунку
 build.js             вбудовує все в index.html і копіює файли pwa/ у корінь
 index.html           готова збірка
+desktop/ Electron-застосунок для Windows, macOS і Linux
+mobile/ Capacitor-застосунок для Android
 og.png               картка для соцмереж (Open Graph)
 ```
 
