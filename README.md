@@ -30,7 +30,7 @@
 - **Windows** — `Zoshyt-win-x64.exe`, один файл без інсталятора.
 - **Android** — `Zoshyt-android.apk` для телефонів і планшетів.
 - **macOS** — `Zoshyt-mac-arm64.dmg` (Apple Silicon) і `Zoshyt-mac-x64.dmg` (Intel).
-- **Linux** — `Zoshyt-linux-x64.AppImage`.
+- **Linux** — `Zoshyt-linux-x86_64.AppImage`.
 
 Усі файли: https://github.com/Illia0802/zoshyt/releases/latest — туди ж веде кнопка **Завантажити** у шапці сайту.
 
