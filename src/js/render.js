@@ -390,6 +390,7 @@ function draw(ctx, page, opts) {
     if (page.bg && page.bg.src) drawBg(ctx, page, W, H);
     if (page.showRules !== false && (!page.bg.src || page.rulesOverBg)) drawRules(ctx, page, W, H);
     if (opts.guide) drawGuide(ctx, page, opts.guide);
+ if (NB.ink) NB.ink.draw(ctx, page);
 
     var boxes = [];
     for (var i = 0; i < page.blocks.length; i++) {

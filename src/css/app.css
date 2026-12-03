@@ -81,6 +81,33 @@ button{cursor:pointer}
 .stage-hint.hide{opacity:0}
 .stage-hint kbd{font-family:var(--ui);font-size:10.5px;padding:1px 5px;border-radius:4px;background:rgba(255,255,255,.16)}
 
+/* ---------- малювання схем ---------- */
+.ink-canvas{position:absolute;left:0;top:0;z-index:2;pointer-events:none;border-radius:2px}
+.ink-bar{position:fixed;left:186px;right:352px;bottom:16px;z-index:44;display:flex;justify-content:center;pointer-events:none}
+.ink-bar[hidden]{display:none}
+.ink-tools{pointer-events:auto;display:flex;align-items:center;gap:4px;padding:4px;border-radius:12px;background:rgba(255,254,251,.97);border:1px solid var(--line-2);box-shadow:0 10px 26px rgba(45,38,25,.16);backdrop-filter:blur(8px)}
+.ink-btn{display:inline-flex;align-items:center;gap:5px;height:30px;padding:0 9px;border:1px solid transparent;border-radius:8px;background:transparent;color:var(--ink-2);font-size:12px;white-space:nowrap}
+.ink-btn:hover{background:var(--panel-2)}
+.ink-btn[aria-pressed=true]{background:#fff;border-color:var(--accent-line);color:var(--accent);box-shadow:var(--shadow-sm)}
+.ink-btn svg{width:16px;height:16px;flex:0 0 auto}
+.ink-sep{width:1px;height:18px;background:var(--line-2);margin:0 2px;flex:0 0 auto}
+.ink-colors{display:flex;align-items:center;gap:4px}
+.ink-color{width:16px;height:16px;padding:0;border-radius:50%;border:1px solid rgba(0,0,0,.16);flex:0 0 auto}
+.ink-color[aria-pressed=true]{box-shadow:0 0 0 2px #fff,0 0 0 3.5px var(--accent)}
+.ink-w{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--muted)}
+.ink-w input{width:62px;accent-color:var(--accent)}
+.ink-w span{min-width:12px;font-variant-numeric:tabular-nums}
+.ink-shapes{position:absolute;bottom:calc(100% + 8px);left:50%;transform:translateX(-50%);width:min(560px,calc(100vw - 24px));display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;padding:8px;border-radius:14px;background:var(--panel);border:1px solid var(--line-2);box-shadow:0 18px 40px rgba(45,38,25,.2);pointer-events:auto;max-height:min(46vh,340px);overflow:auto}
+.ink-shapes[hidden]{display:none}
+.ink-chip{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px 5px;border:1px solid transparent;border-radius:9px;background:transparent;color:var(--ink-2);font-size:10px;line-height:1.15;text-align:center}
+.ink-chip:hover{background:var(--panel-2)}
+.ink-chip[aria-pressed=true]{background:var(--accent-soft);border-color:var(--accent-line);color:var(--accent)}
+.ink-chip svg{width:26px;height:22px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.ink-chip svg text{fill:currentColor;stroke:none;font:700 9px var(--ui)}
+body.draw-mode .stage-hint{display:none}
+body.draw-mode #canvas{cursor:crosshair}
+
+
 /* ---------- inspector ---------- */
 .inspector{display:flex;flex-direction:column;min-height:0;background:var(--panel);border-left:1px solid var(--line-2)}
 .tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:2px;padding:7px;border-bottom:1px solid var(--line);background:var(--panel-2)}
@@ -238,6 +265,26 @@ input[type=color]::-webkit-color-swatch-wrapper{padding:0}
   .page-wrap{box-shadow:none;margin:0;page-break-after:always}
 }
 .pages{padding-bottom:26px}
+
+
+/* малювання на телефоні: панель над вкладкою, список сторінок ховаємо, щоб не тіснити аркуш */
+@media (max-width:700px){
+ body.draw-mode .rail{display:none}
+ body.draw-mode .stage{padding-bottom:66px}
+ body.draw-mode .stage-hint{display:none}
+ .ink-bar{left:6px;right:6px;bottom:calc(52px + env(safe-area-inset-bottom));justify-content:flex-start}
+ .ink-tools{width:100%;max-width:100%;flex-wrap:wrap;justify-content:center;gap:3px;padding:4px 6px}
+ .ink-tools::-webkit-scrollbar{display:none}
+ .ink-btn{height:32px;padding:0 8px}
+ .ink-btn span{display:none}
+ .ink-btn #inkShapeName{display:inline;max-width:76px;overflow:hidden;text-overflow:ellipsis}
+ .ink-w{flex:0 0 auto;order:1;padding:0 2px}
+ .ink-w input{width:96px}
+ .ink-colors{flex:1 0 100%;order:2;justify-content:center;padding-top:2px}
+ .ink-shapes{grid-template-columns:repeat(4,minmax(0,1fr));width:calc(100vw - 12px);max-height:min(42vh,320px)}
+ body.sheet-open .ink-bar{display:none}
+}
+@media print{.ink-bar,.ink-canvas{display:none!important}}
 
 /* ---------- Аішка ---------- */
 .ai-fab{position:fixed;right:364px;bottom:18px;z-index:40;display:inline-flex;align-items:center;gap:7px;height:38px;padding:0 15px 0 11px;border-radius:99px;border:1px solid #1b4164;background:linear-gradient(180deg,#2a5f92,#1e4a74);color:#fff;font-size:12.5px;box-shadow:0 10px 24px rgba(30,60,90,.26),0 2px 6px rgba(30,60,90,.18)}

@@ -28,7 +28,8 @@ window.NB = window.NB || {};
       marginX: 75, marginY: 64, marginRight: 46,
       ruleColor: '#9db4cc', ruleW: 1, showRules: true, marginLine: true, rulesOverBg: false,
       bg: { src: null, w: 0, h: 0, fit: 'cover', rot: 0, scale: 1, dx: 0, dy: 0, opacity: 1, brightness: 1, contrast: 1 },
-      blocks: []
+      ink: [],
+ blocks: []
     };
   }
 
@@ -72,7 +73,7 @@ window.NB = window.NB || {};
   /* ---------- історія ---------- */
 
   function snapshot() {
-    return JSON.stringify({ pages: S.doc.pages, active: S.doc.active, defaults: S.doc.defaults, customFonts: S.doc.customFonts, hand: S.doc.hand });
+    return JSON.stringify({ pages: S.doc.pages, active: S.doc.active, defaults: S.doc.defaults, customFonts: S.doc.customFonts, hand: S.doc.hand, ink: S.doc.ink });
   }
 
   function pushHistory(snap) {
@@ -117,6 +118,7 @@ window.NB = window.NB || {};
     try { d = JSON.parse(str); } catch (e) { return; }
     S.doc.pages = d.pages; S.doc.active = d.active; S.doc.defaults = d.defaults; S.doc.customFonts = d.customFonts || [];
     if (d.hand) { S.doc.hand = d.hand; NB.render.setHand(S.doc.hand); }
+ if (d.ink) S.doc.ink = d.ink; else delete S.doc.ink;
     S.selected = null; S.editing = null; editor.classList.remove('on');
     NB.fonts.ensure(allFontIds()).then(preloadPages).then(function () {
       buildPageList(); render(); sync(); saveSoon();
@@ -213,6 +215,14 @@ window.NB = window.NB || {};
     pageWrap.style.width = (s.w * S.zoom) + 'px';
     pageWrap.style.height = (s.h * S.zoom) + 'px';
     ctx.setTransform(scale, 0, 0, scale, 0, 0);
+ if (inkCanvas) {
+   inkCanvas.width = canvas.width;
+   inkCanvas.height = canvas.height;
+   inkCanvas.style.width = canvas.style.width;
+   inkCanvas.style.height = canvas.style.height;
+   inkCtx.setTransform(scale, 0, 0, scale, 0, 0);
+   inkCtx.clearRect(0, 0, s.w, s.h);
+ }
     NB.render.setHand(S.doc.hand);
     S.boxes = NB.render.draw(ctx, page, { selectedId: S.selected, guide: S.guide });
  updateEmptyHint();
@@ -475,6 +485,7 @@ function createBlockAt(p) {
 
   function onPointerDown(e) {
     if (e.button !== 0) return;
+ if (S.tool === 'draw') { if (e.preventDefault) e.preventDefault(); hideHint(); beginInk(e); return; }
     if (S.editing) { endEditing(); }
     var p = toPage(e);
     var hit = hitTest(p);
@@ -510,6 +521,7 @@ function createBlockAt(p) {
   }
 
   function onPointerMove(e) {
+ if (S.tool === 'draw') { if (inkLive.mode) { if (e.preventDefault) e.preventDefault(); moveInk(e); } return; }
     var p = toPage(e);
     if (press && !drag) {
       var mx = p.x - press.p.x, my = p.y - press.p.y;
@@ -544,6 +556,7 @@ function createBlockAt(p) {
   }
 
   function onPointerUp() {
+ if (S.tool === 'draw') { finishInk(); return; }
     if (drag) {
       if (drag.moved) { S.guide = null; saveSoon(); }
       drag = null; press = null;
@@ -562,7 +575,190 @@ function createBlockAt(p) {
     if (S.guide) { S.guide = null; render(); }
   }
 
-  /* ---------- сторінки ---------- */
+  /* ---------- рукописні схеми ---------- */
+
+var inkCanvas = null, inkCtx = null;
+var inkLive = { st: null, pre: null, mode: null, erased: false };
+
+function pageInk(page) { return page.ink || (page.ink = []); }
+
+function inkPrefs() {
+ var d = S.doc;
+ if (!d.ink) d.ink = {};
+ if (!d.ink.color) d.ink.color = (d.defaults && d.defaults.color) || PALETTE[0];
+ if (!d.ink.w) d.ink.w = 2;
+ if (!d.ink.tool) d.ink.tool = 'pen';
+ if (!NB.ink.SHAPES[d.ink.shape]) d.ink.shape = 'resistor';
+ return d.ink;
+}
+
+function inkSeed() { return (Math.random() * 2147483647) | 0; }
+function inkRadius() { return 10 / Math.max(0.45, S.zoom); }
+
+function clearInkPreview() {
+ if (!inkCtx) return;
+ inkCtx.save();
+ inkCtx.setTransform(1, 0, 0, 1, 0, 0);
+ inkCtx.clearRect(0, 0, inkCanvas.width, inkCanvas.height);
+ inkCtx.restore();
+}
+
+function drawInkPreview() {
+ clearInkPreview();
+ if (inkLive.st) NB.ink.drawStroke(inkCtx, inkLive.st);
+}
+
+function beginInk(e) {
+ var p = toPage(e);
+ var prefs = inkPrefs();
+ inkLive.pre = snapshot();
+ inkLive.erased = false;
+ try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
+ if (prefs.tool === 'eraser') {
+   inkLive.mode = 'erase';
+   eraseInkAt(p);
+   return;
+ }
+ inkLive.mode = 'draw';
+ if (prefs.tool === 'shape') {
+   inkLive.st = { t: 'f', k: prefs.shape, x1: p.x, y1: p.y, x2: p.x, y2: p.y, c: prefs.color, w: prefs.w, s: inkSeed(), f: (S.doc.defaults && S.doc.defaults.font) || 'Caveat' };
+ } else {
+   inkLive.st = { t: 'p', pts: [p.x, p.y], c: prefs.color, w: prefs.w, s: inkSeed() };
+ }
+ drawInkPreview();
+}
+
+function moveInk(e) {
+ var p = toPage(e);
+ if (inkLive.mode === 'erase') { eraseInkAt(p); return; }
+ var st = inkLive.st;
+ if (!st) return;
+ if (st.t === 'p') {
+   var pts = st.pts, n = pts.length;
+   var dx = p.x - pts[n - 2], dy = p.y - pts[n - 1];
+   var step = 1.4 / Math.max(0.45, S.zoom);
+   if (dx * dx + dy * dy < step * step) return;
+   pts.push(p.x, p.y);
+ } else {
+   st.x2 = p.x; st.y2 = p.y;
+ }
+ drawInkPreview();
+}
+
+/* короткий клік по фігурі ставить її типового розміру */
+function settleShape(st, page) {
+ var s = NB.render.size(page);
+ var len = Math.sqrt((st.x2 - st.x1) * (st.x2 - st.x1) + (st.y2 - st.y1) * (st.y2 - st.y1));
+ if (len >= 10) return;
+ var L = NB.ink.defaultLen(st.k);
+ var flat = st.k === 'rect' || st.k === 'circle' || st.k === 'axes' || st.k === 'lens';
+ var w = Math.min(L, s.w * 0.5);
+ var h = flat ? Math.min(w * 0.62, s.h * 0.4) : 0;
+ st.x2 = st.x1 + w;
+ st.y2 = st.y1 + h;
+ if (st.x2 > s.w - 12) { st.x1 -= st.x2 - (s.w - 12); st.x2 = s.w - 12; }
+ if (st.y2 > s.h - 12) { st.y1 -= st.y2 - (s.h - 12); st.y2 = s.h - 12; }
+}
+
+function finishInk() {
+ var page = activePage();
+ if (inkLive.mode === 'erase') {
+   var changed = inkLive.erased;
+   inkLive.mode = null;
+   if (changed) { pushHistory(inkLive.pre); sync(); saveSoon(); }
+   inkLive.pre = null; inkLive.erased = false;
+   return;
+ }
+ var st = inkLive.st, pre = inkLive.pre;
+ inkLive.st = null; inkLive.mode = null; inkLive.pre = null;
+ if (!st) { clearInkPreview(); return; }
+ if (st.t === 'f') settleShape(st, page);
+ pageInk(page).push(st);
+ pushHistory(pre);
+ render(); sync(); saveSoon();
+}
+
+function eraseInkAt(p) {
+ var page = activePage();
+ var arr = page.ink;
+ if (!arr || !arr.length) return;
+ var thr = inkRadius(), hitAny = false;
+ for (var i = arr.length - 1; i >= 0; i--) {
+   if (NB.ink.hit(arr[i], p.x, p.y, thr)) { arr.splice(i, 1); hitAny = true; }
+ }
+ if (!hitAny) return;
+ inkLive.erased = true;
+ render();
+ saveSoon();
+}
+
+function syncInk() {
+ if (!S.doc) return;
+ var prefs = inkPrefs();
+ $$('#inkColors .ink-color').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.color === prefs.color ? 'true' : 'false'); });
+ $$('#inkShapes .ink-chip').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.shape === prefs.shape ? 'true' : 'false'); });
+ $$('.ink-btn[data-ink]').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.ink === prefs.tool ? 'true' : 'false'); });
+ var nm = $('#inkShapeName');
+ var sh = NB.ink.SHAPES[prefs.shape];
+ if (nm && sh) nm.textContent = sh.label;
+ var wv = $('#inkW'), wl = $('#inkWVal');
+ if (wv) wv.value = String(prefs.w);
+ if (wl) wl.textContent = String(prefs.w).replace('.0', '');
+ var shp = $('#inkShapes'), shpBtn = $('.ink-btn[data-ink="shape"]');
+ if (shpBtn && shp) shpBtn.setAttribute('aria-expanded', shp.hidden ? 'false' : 'true');
+}
+
+function buildInkUI() {
+ var colors = $('#inkColors');
+ if (colors && !colors.children.length) {
+   PALETTE.forEach(function (c) {
+     var b = document.createElement('button');
+     b.type = 'button'; b.className = 'ink-color';
+     b.dataset.color = c; b.style.background = c;
+     b.title = c; b.setAttribute('aria-label', 'Колір ' + c);
+     b.addEventListener('click', function () { inkPrefs().color = c; inkPrefs().tool = 'pen'; syncInk(); });
+     colors.appendChild(b);
+   });
+ }
+ var box = $('#inkShapes');
+ if (box && !box.children.length) {
+   Object.keys(NB.ink.SHAPES).forEach(function (k) {
+     var def = NB.ink.SHAPES[k];
+     var b = document.createElement('button');
+     b.type = 'button'; b.className = 'ink-chip'; b.dataset.shape = k;
+     b.title = def.label; b.setAttribute('aria-label', def.label);
+     b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">' + def.icon + '</svg><span>' + def.label + '</span>';
+     b.addEventListener('click', function () {
+       var pr = inkPrefs(); pr.shape = k; pr.tool = 'shape';
+       box.hidden = true;
+       syncInk();
+     });
+     box.appendChild(b);
+   });
+ }
+ $$('.ink-btn[data-ink]').forEach(function (b) {
+   b.addEventListener('click', function () {
+     var pr = inkPrefs(), want = b.dataset.ink;
+     var grid = $('#inkShapes');
+     if (want === 'shape') {
+       if (pr.tool === 'shape' && grid) grid.hidden = !grid.hidden;
+       else { pr.tool = 'shape'; if (grid) grid.hidden = false; }
+     } else {
+       pr.tool = want;
+       if (grid) grid.hidden = true;
+     }
+     syncInk();
+   });
+ });
+ var wv = $('#inkW');
+ if (wv) wv.addEventListener('input', function () {
+   inkPrefs().w = parseFloat(this.value) || 2;
+   syncInk();
+ });
+}
+
+/* ---------- сторінки ---------- */
+
 
   function buildPageList() {
     var list = $('#pageList');
@@ -597,7 +793,7 @@ function createBlockAt(p) {
   function deletePage(i) {
     if (S.doc.pages.length === 1) { toast('Має лишитися хоча б одна сторінка'); return; }
     var p = S.doc.pages[i];
-    if ((p.blocks.length || (p.bg && p.bg.src)) && !window.confirm('Видалити сторінку ' + (i + 1) + '?')) return;
+    if ((p.blocks.length || (p.bg && p.bg.src) || (p.ink && p.ink.length)) && !window.confirm('Видалити сторінку ' + (i + 1) + '?')) return;
     pushHistory();
     S.doc.pages.splice(i, 1);
     if (S.doc.active >= S.doc.pages.length) S.doc.active = S.doc.pages.length - 1;
@@ -1079,6 +1275,7 @@ function createBlockAt(p) {
   }
 
   function updateToolbar() {
+ syncInk();
     var b = selectedBlock();
     $('#undo').disabled = !S.history.length;
     $('#redo').disabled = !S.future.length;
@@ -1118,7 +1315,7 @@ function createBlockAt(p) {
  var box = $('#stageEmpty');
  if (!box) return;
  var page = S.doc.pages[S.doc.active];
- var empty = !!(page && (!page.blocks || !page.blocks.length) && !S.editing);
+ var empty = !!(page && (!page.blocks || !page.blocks.length) && !(page.ink && page.ink.length) && !S.editing);
  box.hidden = !empty || S.hideHint;
  }
 
@@ -1530,8 +1727,14 @@ function hideHint() {
 
   function setTool(tool) {
     S.tool = tool;
-    if (tool === 'select' && S.editing) endEditing();
-    canvas.style.cursor = tool === 'select' ? 'default' : 'text';
+    if (tool !== 'text' && S.editing) endEditing();
+ if (tool !== 'draw' && inkLive.mode) { inkLive.mode = null; inkLive.st = null; inkLive.pre = null; clearInkPreview(); }
+ document.body.classList.toggle('draw-mode', tool === 'draw');
+ var inkBar = $('#inkBar');
+ if (inkBar) inkBar.hidden = tool !== 'draw';
+ if (tool !== 'draw') { var inkGrid = $('#inkShapes'); if (inkGrid) inkGrid.hidden = true; }
+ if (tool === 'draw') { hideHint(); syncInk(); }
+    canvas.style.cursor = tool === 'draw' ? 'crosshair' : (tool === 'select' ? 'default' : 'text');
     updateToolbar();
   }
 
@@ -1591,7 +1794,7 @@ function hideHint() {
   }
 
   function exportProject() {
-    var payload = JSON.stringify({ version: 1, pages: S.doc.pages, active: S.doc.active, defaults: S.doc.defaults, customFonts: S.doc.customFonts, hand: S.doc.hand });
+    var payload = JSON.stringify({ version: 1, pages: S.doc.pages, active: S.doc.active, defaults: S.doc.defaults, customFonts: S.doc.customFonts, hand: S.doc.hand, ink: S.doc.ink });
     downloadBlob(new Blob([payload], { type: 'application/json' }), 'zoshyt-project.json');
     toast('Проєкт збережено');
   }
@@ -1604,6 +1807,8 @@ function hideHint() {
       pushHistory();
       S.doc.pages = d.pages;
       S.doc.active = d.active || 0;
+ if (d.ink) S.doc.ink = d.ink;
+ inkPrefs();
       S.doc.defaults = d.defaults || S.doc.defaults;
       S.doc.customFonts = d.customFonts || [];
       if (d.hand) { S.doc.hand = { link: d.hand.link !== false, live: d.hand.live == null ? 0.4 : Math.max(0, Math.min(1, Number(d.hand.live) || 0)) }; NB.render.setHand(S.doc.hand); }
@@ -1614,7 +1819,8 @@ function hideHint() {
       }
       await preloadPages();
       await NB.fonts.ensure(allFontIds());
-      buildPageList(); buildFontGrid(); render(); sync(); saveSoon();
+      S.doc.pages.forEach(function (p) { if (!Array.isArray(p.ink)) p.ink = []; });
+ buildPageList(); buildFontGrid(); render(); sync(); saveSoon();
       toast('Проєкт відкрито');
     } catch (e) {
       toast('Не вдалося відкрити файл проєкту', true);
@@ -1806,7 +2012,49 @@ function hideHint() {
      check('зв’язки не змінюють ширину рядка', Math.abs(hsOn.w - hsOff.w) <= 3, hsOn.w + ' vs ' + hsOff.w);
      check('живість не ламає рядок', Math.abs(hsLive.w - hsOff.w) <= 6, hsLive.w + ' vs ' + hsOff.w);
 
-     // скасування
+     // рукописні схеми
+var inkPage = { size: 'a4', paper: 'blank', cell: 18.9, line: 18.9, marginX: 10, marginY: 10, marginRight: 10, showRules: false, marginLine: false, blocks: [],
+  ink: [{ t: 'p', pts: [80, 90, 130, 140, 185, 105, 240, 150], c: '#1f3a6e', w: 2, s: 7 }] };
+var inkCv = NB.render.renderToCanvas(inkPage, 1);
+var inkData = inkCv.getContext('2d').getImageData(0, 0, inkCv.width, inkCv.height).data;
+var inkDark = 0, inkMin = 1e9, inkMax = -1;
+for (var ik = 0; ik < inkData.length; ik += 4) {
+  if (inkData[ik + 3] > 40 && inkData[ik] < 200) {
+    inkDark++;
+    var ikx = (ik / 4) % inkCv.width;
+    if (ikx < inkMin) inkMin = ikx;
+    if (ikx > inkMax) inkMax = ikx;
+  }
+}
+check('перо лишає слід на папері', inkDark > 40, String(inkDark));
+check('слід там, де вели руку', inkMin > 70 && inkMax < 250, inkMin + '…' + inkMax);
+var shapesOk = true;
+Object.keys(NB.ink.SHAPES).forEach(function (k) {
+  var g = NB.ink.geometry({ t: 'f', k: k, x1: 100, y1: 100, x2: 260, y2: 140 });
+  if (!g.paths.length) shapesOk = false;
+  for (var pi = 0; pi < g.paths.length; pi++) {
+    for (var pj = 0; pj < g.paths[pi].length; pj++) if (!isFinite(g.paths[pi][pj])) shapesOk = false;
+  }
+});
+check('усі фігури мають геометрію', shapesOk, String(Object.keys(NB.ink.SHAPES).length));
+var drawOk = true;
+['resistor', 'lamp', 'battery', 'circle', 'arrow'].forEach(function (k) {
+  var tc = NB.render.renderToCanvas({ size: 'a4', paper: 'blank', cell: 18.9, line: 18.9, marginX: 10, marginY: 10, marginRight: 10, showRules: false, marginLine: false, blocks: [],
+    ink: [{ t: 'f', k: k, x1: 100, y1: 120, x2: 260, y2: 160, c: '#1f3a6e', w: 2, s: 3 }] }, 1);
+  var td = tc.getContext('2d').getImageData(0, 0, tc.width, tc.height).data, n = 0;
+  for (var ti = 0; ti < td.length; ti += 4) if (td[ti + 3] > 40 && td[ti] < 200) n++;
+  if (n < 20) drawOk = false;
+});
+check('символи лягають на папір', drawOk);
+check('гумка влучає в лінію', NB.ink.hit(inkPage.ink[0], 130, 140, 6) === true);
+check('гумка не чіпає порожнє', NB.ink.hit(inkPage.ink[0], 420, 420, 6) === false);
+var inkSnapshot = snapshot();
+inkPage.ink.push({ t: 'f', k: 'battery', x1: 100, y1: 300, x2: 220, y2: 300, c: '#1f3a6e', w: 2, s: 5 });
+check('фігура додається на сторінку', inkPage.ink.length === 2);
+inkPage.ink.pop();
+check('скасування прибирає фігуру', snapshot() === inkSnapshot);
+
+// скасування
     applySnapshot(startSnap);
     setTimeout(function () {
       check('скасувати повертає початковий стан', snapshot() === startSnap);
@@ -2280,6 +2528,7 @@ function hideHint() {
 
     if (e.key === 'Escape') {
       if ($('#helpModal').classList.contains('on')) { $('#helpModal').classList.remove('on'); return; }
+ if ($('#inkShapes') && !$('#inkShapes').hidden) { $('#inkShapes').hidden = true; syncInk(); return; }
       S.selected = null; render(); sync();
       return;
     }
@@ -2287,6 +2536,7 @@ function hideHint() {
     if (!b) {
       if (e.key.toLowerCase() === 't') setTool('text');
       if (e.key.toLowerCase() === 'v') setTool('select');
+ if (e.key.toLowerCase() === 'd') setTool('draw');
       return;
     }
     var step = e.shiftKey ? 5 : 1;
@@ -2305,6 +2555,7 @@ function hideHint() {
     if (e.key === 'Enter') { e.preventDefault(); startEditing(b); return; }
     if (e.key.toLowerCase() === 't') setTool('text');
     if (e.key.toLowerCase() === 'v') setTool('select');
+ if (e.key.toLowerCase() === 'd') setTool('draw');
   }
 
   /* ---------- запуск ---------- */
@@ -2332,8 +2583,11 @@ function hideHint() {
     pageWrap = $('#pageWrap');
     editor = $('#editor');
     stage = $('#stage');
+ inkCanvas = $('#inkCanvas');
+ inkCtx = inkCanvas ? inkCanvas.getContext('2d') : null;
 
     buildSwatches();
+ buildInkUI();
     bind();
     // на телефоні PNG переїжджає в панель інструментів, щоб шапка лишалась у два рядки
     if (isPhone()) { var pngBtn = $('#btnPng'), toolsBox = $('.tools'); if (pngBtn && toolsBox) toolsBox.appendChild(pngBtn); }
@@ -2350,7 +2604,9 @@ function hideHint() {
     S.doc.hand = { link: hd.link !== false, live: hd.live == null ? 0.4 : Math.max(0, Math.min(1, Number(hd.live) || 0)) };
     NB.render.setHand(S.doc.hand);
     S.doc.customFonts = S.doc.customFonts || [];
-    S.doc.active = clamp(S.doc.active || 0, 0, S.doc.pages.length - 1);
+    S.doc.pages.forEach(function (p) { if (!Array.isArray(p.ink)) p.ink = []; });
+ inkPrefs();
+ S.doc.active = clamp(S.doc.active || 0, 0, S.doc.pages.length - 1);
 
     for (var i = 0; i < S.doc.customFonts.length; i++) {
  var cf = S.doc.customFonts[i];
@@ -2367,7 +2623,8 @@ function hideHint() {
     fitZoom();
     render();
     sync();
-    canvas.style.cursor = 'text';
+    syncInk();
+ canvas.style.cursor = 'text';
   }
 
   NB.app = { S: S, buildPageList: buildPageList, saveSoon: saveSoon, applyFont: applyFont, render: render, sync: sync, init: init, selfTest: selfTest, debugEditor: debugEditor, aiSend: aiSendText, aiOpen: aiOpenPanel };

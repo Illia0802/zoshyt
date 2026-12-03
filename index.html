@@ -123,6 +123,33 @@ button{cursor:pointer}
 .stage-hint.hide{opacity:0}
 .stage-hint kbd{font-family:var(--ui);font-size:10.5px;padding:1px 5px;border-radius:4px;background:rgba(255,255,255,.16)}
 
+/* ---------- малювання схем ---------- */
+.ink-canvas{position:absolute;left:0;top:0;z-index:2;pointer-events:none;border-radius:2px}
+.ink-bar{position:fixed;left:186px;right:352px;bottom:16px;z-index:44;display:flex;justify-content:center;pointer-events:none}
+.ink-bar[hidden]{display:none}
+.ink-tools{pointer-events:auto;display:flex;align-items:center;gap:4px;padding:4px;border-radius:12px;background:rgba(255,254,251,.97);border:1px solid var(--line-2);box-shadow:0 10px 26px rgba(45,38,25,.16);backdrop-filter:blur(8px)}
+.ink-btn{display:inline-flex;align-items:center;gap:5px;height:30px;padding:0 9px;border:1px solid transparent;border-radius:8px;background:transparent;color:var(--ink-2);font-size:12px;white-space:nowrap}
+.ink-btn:hover{background:var(--panel-2)}
+.ink-btn[aria-pressed=true]{background:#fff;border-color:var(--accent-line);color:var(--accent);box-shadow:var(--shadow-sm)}
+.ink-btn svg{width:16px;height:16px;flex:0 0 auto}
+.ink-sep{width:1px;height:18px;background:var(--line-2);margin:0 2px;flex:0 0 auto}
+.ink-colors{display:flex;align-items:center;gap:4px}
+.ink-color{width:16px;height:16px;padding:0;border-radius:50%;border:1px solid rgba(0,0,0,.16);flex:0 0 auto}
+.ink-color[aria-pressed=true]{box-shadow:0 0 0 2px #fff,0 0 0 3.5px var(--accent)}
+.ink-w{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--muted)}
+.ink-w input{width:62px;accent-color:var(--accent)}
+.ink-w span{min-width:12px;font-variant-numeric:tabular-nums}
+.ink-shapes{position:absolute;bottom:calc(100% + 8px);left:50%;transform:translateX(-50%);width:min(560px,calc(100vw - 24px));display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;padding:8px;border-radius:14px;background:var(--panel);border:1px solid var(--line-2);box-shadow:0 18px 40px rgba(45,38,25,.2);pointer-events:auto;max-height:min(46vh,340px);overflow:auto}
+.ink-shapes[hidden]{display:none}
+.ink-chip{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px 5px;border:1px solid transparent;border-radius:9px;background:transparent;color:var(--ink-2);font-size:10px;line-height:1.15;text-align:center}
+.ink-chip:hover{background:var(--panel-2)}
+.ink-chip[aria-pressed=true]{background:var(--accent-soft);border-color:var(--accent-line);color:var(--accent)}
+.ink-chip svg{width:26px;height:22px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.ink-chip svg text{fill:currentColor;stroke:none;font:700 9px var(--ui)}
+body.draw-mode .stage-hint{display:none}
+body.draw-mode #canvas{cursor:crosshair}
+
+
 /* ---------- inspector ---------- */
 .inspector{display:flex;flex-direction:column;min-height:0;background:var(--panel);border-left:1px solid var(--line-2)}
 .tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:2px;padding:7px;border-bottom:1px solid var(--line);background:var(--panel-2)}
@@ -281,6 +308,26 @@ input[type=color]::-webkit-color-swatch-wrapper{padding:0}
 }
 .pages{padding-bottom:26px}
 
+
+/* малювання на телефоні: панель над вкладкою, список сторінок ховаємо, щоб не тіснити аркуш */
+@media (max-width:700px){
+ body.draw-mode .rail{display:none}
+ body.draw-mode .stage{padding-bottom:66px}
+ body.draw-mode .stage-hint{display:none}
+ .ink-bar{left:6px;right:6px;bottom:calc(52px + env(safe-area-inset-bottom));justify-content:flex-start}
+ .ink-tools{width:100%;max-width:100%;flex-wrap:wrap;justify-content:center;gap:3px;padding:4px 6px}
+ .ink-tools::-webkit-scrollbar{display:none}
+ .ink-btn{height:32px;padding:0 8px}
+ .ink-btn span{display:none}
+ .ink-btn #inkShapeName{display:inline;max-width:76px;overflow:hidden;text-overflow:ellipsis}
+ .ink-w{flex:0 0 auto;order:1;padding:0 2px}
+ .ink-w input{width:96px}
+ .ink-colors{flex:1 0 100%;order:2;justify-content:center;padding-top:2px}
+ .ink-shapes{grid-template-columns:repeat(4,minmax(0,1fr));width:calc(100vw - 12px);max-height:min(42vh,320px)}
+ body.sheet-open .ink-bar{display:none}
+}
+@media print{.ink-bar,.ink-canvas{display:none!important}}
+
 /* ---------- Аішка ---------- */
 .ai-fab{position:fixed;right:364px;bottom:18px;z-index:40;display:inline-flex;align-items:center;gap:7px;height:38px;padding:0 15px 0 11px;border-radius:99px;border:1px solid #1b4164;background:linear-gradient(180deg,#2a5f92,#1e4a74);color:#fff;font-size:12.5px;box-shadow:0 10px 24px rgba(30,60,90,.26),0 2px 6px rgba(30,60,90,.18)}
 .ai-fab:hover{background:linear-gradient(180deg,#2f6a9f,#22527f)}
@@ -364,7 +411,11 @@ input[type=color]::-webkit-color-swatch-wrapper{padding:0}
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 3l7 17 2.5-6.5L20 11z"/></svg>
       <span>Виділяти</span>
     </button>
-    <span class="tb-sep"></span>
+    <button class="tool" data-tool="draw" aria-pressed="false" title="Малювати схеми (D)">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l3.2-1 10.6-10.6-2.2-2.2L5 16.8z"/><path d="M14 6.2l2.2 2.2"/><path d="M3 4h4"/></svg>
+<span>Схеми</span>
+</button>
+<span class="tb-sep"></span>
     <button class="icon-btn" id="undo" title="Скасувати (Ctrl+Z)" disabled>↶</button>
     <button class="icon-btn" id="redo" title="Повторити (Ctrl+Shift+Z)" disabled>↷</button>
     <button class="icon-btn" id="duplicate" title="Дублювати (Ctrl+D)" disabled>⧉</button>
@@ -403,10 +454,32 @@ input[type=color]::-webkit-color-swatch-wrapper{padding:0}
     <div class="stage-inner" id="stageInner">
       <div class="page-wrap" id="pageWrap">
         <canvas id="canvas" aria-label="Сторінка зошита"></canvas>
+<canvas id="inkCanvas" class="ink-canvas" aria-hidden="true"></canvas>
         <textarea id="editor" class="editor" spellcheck="false" autocapitalize="sentences" aria-label="Редагування тексту"></textarea>
       </div>
     </div>
-    <div class="stage-panel" id="stageEmpty" hidden>
+    <div class="ink-bar" id="inkBar" hidden>
+<div class="ink-tools" role="toolbar" aria-label="Малювання схем">
+<button class="ink-btn" type="button" data-ink="pen" aria-pressed="true" title="Ручка — малюйте від руки">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l3.2-1 10.6-10.6-2.2-2.2L5 16.8z"/><path d="M14 6.2l2.2 2.2"/><path d="M3 4h4"/></svg>
+<span>Ручка</span>
+</button>
+<button class="ink-btn" type="button" data-ink="shape" aria-pressed="false" aria-expanded="false" aria-controls="inkShapes" title="Фігури для схем">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 20L13 10"/><path d="M13 10l2 2"/><rect x="13" y="4" width="8" height="8" rx="1"/></svg>
+<span id="inkShapeName">Фігури</span>
+</button>
+<button class="ink-btn" type="button" data-ink="eraser" aria-pressed="false" title="Гумка — стирайте намальоване">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 20H5l-2-3 9-9 5 5-7 7z"/><path d="M11 9l5 5"/></svg>
+<span>Гумка</span>
+</button>
+<span class="ink-sep" aria-hidden="true"></span>
+<div class="ink-colors" id="inkColors" role="group" aria-label="Колір пасти"></div>
+<label class="ink-w" title="Товщина лінії"><input type="range" id="inkW" min="1" max="5" step="0.5" value="2" aria-label="Товщина лінії"><span id="inkWVal">2</span></label>
+</div>
+<div class="ink-shapes" id="inkShapes" role="group" aria-label="Фігури" hidden></div>
+</div>
+
+<div class="stage-panel" id="stageEmpty" hidden>
       <h3>Сторінка порожня</h3>
       <p>Клікніть по рядку чи клітинці — і друкуйте. Або завантажте фото свого зошита, щоб писати поверх нього.</p>
       <div class="row">
@@ -686,13 +759,15 @@ input[type=color]::-webkit-color-swatch-wrapper{padding:0}
       <li>Свої сторінки: <b>＋ Сторінки</b> у шапці або <b>Завантажити сторінку</b> у вкладці «Папір».</li>
       <li>Фото почерку: вкладка <b>З фото</b> — підберемо схожий шрифт і колір.</li>
  <li><b>Аішка</b> — кнопка «✍ Аішка» внизу сторінки: надиктуйте текст, і вона сама напише його на сторінках. А ще змінить шрифт, пасту, товщину, додасть сторінки — скажіть «допомога».</li>
-        <li>Скан зошита: перетягніть файл просто на сторінку — він стане тлом, а «Визначити лінійку» поставить сітку на справжні лінії.</li>
+        <li>Схеми з фізики: кнопка <b>Схеми</b> (клавіша <b>D</b>) — малюйте рукою від краю до краю, як ручкою, або виберіть фігуру (резистор, батарея, лампа, котушка, стрілка, осі) й протягніть її по сторінці. Гумка стирає намальоване, а колір і товщина — як у пасти.</li>
+<li>Скан зошита: перетягніть файл просто на сторінку — він стане тлом, а «Визначити лінійку» поставить сітку на справжні лінії.</li>
         <li>Збереження: <b>Ctrl</b>+<b>S</b>, проєкт файлом — кнопки <b>.json</b> під списком сторінок.</li>
     </ul>
     <h3>Гарячі клавіші</h3>
     <div class="kbd-list">
       <kbd>T</kbd><span>писати (клік по рядку створює текст)</span>
       <kbd>V</kbd><span>виділяти й перетягувати</span>
+<kbd>D</kbd><span>малювати схеми рукою</span>
       <kbd>Ctrl</kbd><kbd>Z</kbd><span>скасувати</span>
       <kbd>Ctrl</kbd><kbd>Shift</kbd><kbd>Z</kbd><span>повторити</span>
       <kbd>Ctrl</kbd><kbd>D</kbd><span>дублювати текст</span>
@@ -1718,6 +1793,7 @@ function draw(ctx, page, opts) {
     if (page.bg && page.bg.src) drawBg(ctx, page, W, H);
     if (page.showRules !== false && (!page.bg.src || page.rulesOverBg)) drawRules(ctx, page, W, H);
     if (opts.guide) drawGuide(ctx, page, opts.guide);
+ if (NB.ink) NB.ink.draw(ctx, page);
 
     var boxes = [];
     for (var i = 0; i < page.blocks.length; i++) {
@@ -1796,6 +1872,327 @@ function draw(ctx, page, opts) {
     pxToMm: pxToMm, mm: mm, typography: typography, wrap: wrap, advance: advance, baselineOffset: baselineOffset, setHand: setHand, hand: handCfg
   };
 })(window.NB);
+</script>
+<script>
+/* Зошит — рукописні схеми: фізичні фігури, перо й гумка */
+window.NB = window.NB || {};
+(function (NB) {
+'use strict';
+
+/* Кожна фігура: label — підпис, icon — svg для палітри, rot — символ повертається за напрямком,
+   ratio — висота символу щодо довжини, txt — літера всередині (амперметр, вольтметр). */
+var SHAPES = {
+  arrow:     { label: 'Стрілка',     icon: '<path d="M3 19 L17 5 M10 5 H17 V12"/>' },
+  line:      { label: 'Лінія',       icon: '<path d="M3 19 L20 4"/>' },
+  dashed:    { label: 'Пунктир',     icon: '<path d="M3 12 H7 M10 12 H14 M17 12 H21"/>' },
+  axes:      { label: 'Осі',         icon: '<path d="M4 3 V19 H20 M15 3 H20 V8"/>' },
+  rect:      { label: 'Рамка',       icon: '<rect x="4" y="6" width="16" height="12" rx="1"/>' },
+  circle:    { label: 'Коло',        icon: '<circle cx="12" cy="12" r="7.5"/>' },
+  lens:      { label: 'Лінза',       icon: '<path d="M12 3 Q18 12 12 21 Q6 12 12 3 Z"/>' },
+  resistor:  { label: 'Резистор',    rot: 1, ratio: 0.36, icon: '<path d="M2 12 H5 L7 7 L10 17 L13 7 L16 17 L18 12 H22"/>' },
+  battery:   { label: 'Батарея',     rot: 1, ratio: 0.46, icon: '<path d="M2 12 H8 M9 5 V19 M12 9 V15 M13 12 H22"/>' },
+  capacitor: { label: 'Конденсатор', rot: 1, ratio: 0.44, icon: '<path d="M2 12 H9 M9 5 V19 M13 5 V19 M13 12 H22"/>' },
+  lamp:      { label: 'Лампа',       rot: 1, ratio: 0.62, icon: '<circle cx="12" cy="12" r="5.5"/><path d="M2 12 H6.5 M17.5 12 H22 M8 8 L16 16 M16 8 L8 16"/>' },
+  switch:    { label: 'Вимикач',     rot: 1, ratio: 0.5,  icon: '<path d="M2 14 H7 L16 7 M16 14 H22"/><circle cx="7" cy="14" r="1.4"/><circle cx="16" cy="14" r="1.4"/>' },
+  ammeter:   { label: 'Амперметр',   rot: 1, ratio: 0.66, txt: 'A', icon: '<circle cx="12" cy="12" r="7.5"/><text x="12" y="16" text-anchor="middle">A</text>' },
+  voltmeter: { label: 'Вольтметр',   rot: 1, ratio: 0.66, txt: 'V', icon: '<circle cx="12" cy="12" r="7.5"/><text x="12" y="16" text-anchor="middle">V</text>' },
+  coil:      { label: 'Котушка',     rot: 1, ratio: 0.5,  icon: '<path d="M2 14 H4 M4 14 Q6 6 8 14 Q10 6 12 14 Q14 6 16 14 Q18 6 20 14 H22"/>' },
+  diode:     { label: 'Діод',        rot: 1, ratio: 0.54, icon: '<path d="M2 12 H9 M9 6 L16 12 L9 18 Z M16 6 V18 M16 12 H22"/>' },
+  spring:    { label: 'Пружина',     rot: 1, ratio: 0.62, icon: '<path d="M2 12 H4 L6 6 L9 18 L12 6 L15 18 L18 6 L20 12 H22"/>' }
+};
+
+var SHARP = { resistor: 1, battery: 1, capacitor: 1, switch: 1, diode: 1, spring: 1, rect: 1 };
+
+var DEFAULT_LEN = { arrow: 160, line: 150, dashed: 150, axes: 140, rect: 160, circle: 120, lens: 90,
+  resistor: 130, battery: 110, capacitor: 110, lamp: 110, switch: 110, ammeter: 100, voltmeter: 100,
+  coil: 140, diode: 100, spring: 140 };
+
+/* детермінований «шум руки» */
+function rnd(seed) {
+  var n = (seed * 1664525 + 1013904223) | 0;
+  n ^= n >>> 13; n = Math.imul(n, 1274126177); n ^= n >>> 16;
+  return (n >>> 0) / 4294967296;
+}
+function num(v) { v = Number(v); return isFinite(v) ? v : 0; }
+function live() {
+  try { var h = NB.render.hand(); return Math.max(0, Math.min(1, h.live)); } catch (e) { return 0.4; }
+}
+
+/* ---------- геометрія ---------- */
+
+function ellipsePts(cx, cy, rx, ry) {
+  var pts = [], n = 46;
+  for (var i = 0; i <= n; i++) { var a = i / n * Math.PI * 2; pts.push([cx + Math.cos(a) * rx, cy + Math.sin(a) * ry]); }
+  return pts;
+}
+function quadPts(p0, c, p1, n) {
+  var pts = [];
+  for (var i = 0; i <= n; i++) {
+    var t = i / n, u = 1 - t;
+    pts.push([u * u * p0[0] + 2 * u * t * c[0] + t * t * p1[0], u * u * p0[1] + 2 * u * t * c[1] + t * t * p1[1]]);
+  }
+  return pts;
+}
+function headPts(x1, y1, x2, y2, size) {
+  var a = Math.atan2(y2 - y1, x2 - x1), sp = 0.42;
+  return [[x2 - size * Math.cos(a - sp), y2 - size * Math.sin(a - sp)], [x2, y2],
+          [x2 - size * Math.cos(a + sp), y2 - size * Math.sin(a + sp)]];
+}
+
+/* Фігури, що малюються вздовж осі A→B (можна ставити вертикально) */
+function localShape(kind, L, h) {
+  var paths = [], dots = [], texts = [];
+  var a, b, i, list;
+  if (kind === 'resistor' || kind === 'spring') {
+    var big = kind === 'spring';
+    a = L * (big ? 0.12 : 0.18); b = L * (big ? 0.88 : 0.82);
+    var amp = h * 0.52, n = big ? 7 : 6;
+    list = [[0, 0], [a, 0]];
+    for (i = 1; i < n; i++) list.push([a + (b - a) * i / n, (i % 2 ? -amp : amp)]);
+    list.push([b, 0], [L, 0]);
+    paths.push(list);
+  } else if (kind === 'battery') {
+    paths.push([[0, 0], [L * 0.4, 0]], [[L * 0.62, 0], [L, 0]]);
+    paths.push([[L * 0.4, -h * 0.6], [L * 0.4, h * 0.6]], [[L * 0.62, -h * 0.34], [L * 0.62, h * 0.34]]);
+  } else if (kind === 'capacitor') {
+    paths.push([[0, 0], [L * 0.45, 0]], [[L * 0.55, 0], [L, 0]]);
+    paths.push([[L * 0.45, -h * 0.52], [L * 0.45, h * 0.52]], [[L * 0.55, -h * 0.52], [L * 0.55, h * 0.52]]);
+  } else if (kind === 'lamp' || kind === 'ammeter' || kind === 'voltmeter') {
+    var r = Math.min(h * 0.55, L * 0.3);
+    var cx = L / 2;
+    paths.push([[0, 0], [cx - r, 0]], [[cx + r, 0], [L, 0]], ellipsePts(cx, 0, r, r));
+    if (kind === 'lamp') {
+      var q = r * 0.62;
+      paths.push([[cx - q, -q], [cx + q, q]], [[cx + q, -q], [cx - q, q]]);
+    } else {
+      texts.push([cx, 0, r * 1.05, kind === 'ammeter' ? 'A' : 'V']);
+    }
+  } else if (kind === 'switch') {
+    var c1 = L * 0.32, c2 = L * 0.68;
+    paths.push([[0, 0], [c1, 0]], [[c2, 0], [L, 0]], [[c1, 0], [c2, -h * 0.55]]);
+    dots.push([c1, 0, 1.5], [c2, 0, 1.5]);
+  } else if (kind === 'coil') {
+    a = L * 0.16; b = L * 0.84;
+    var w = (b - a) / 4, ampC = h * 0.44;
+    list = [[0, 0], [a, 0]];
+    for (var k = 0; k < 4; k++) {
+      for (i = 1; i <= 8; i++) { var u = i / 8; list.push([a + (k + u) * w, -Math.sin(Math.PI * u) * ampC]); }
+    }
+    list.push([b, 0], [L, 0]);
+    paths.push(list);
+  } else if (kind === 'diode') {
+    var d1 = L * 0.42, d2 = L * 0.58;
+    paths.push([[0, 0], [d1, 0]], [[d2, 0], [L, 0]]);
+    paths.push([[d1, -h * 0.5], [d1, h * 0.5], [d2, 0], [d1, -h * 0.5]]);
+    paths.push([[d2, -h * 0.5], [d2, h * 0.5]]);
+  } else {
+    paths.push([[0, 0], [L, 0]]);
+  }
+  return { paths: paths, dots: dots, texts: texts };
+}
+
+/* Фігури, прив’язані до екрана: рамка, коло, осі, стрілка тощо */
+function screenShape(kind, x1, y1, x2, y2) {
+  var paths = [], dots = [], texts = [];
+  var bx = Math.min(x1, x2), by = Math.min(y1, y2);
+  var w = Math.abs(x2 - x1) || 1, h = Math.abs(y2 - y1) || 1;
+  var cx = bx + w / 2, cy = by + h / 2;
+  var dx = x2 - x1, dy = y2 - y1, L = Math.sqrt(dx * dx + dy * dy) || 1;
+  if (kind === 'rect') {
+    paths.push([[bx, by], [bx + w, by], [bx + w, by + h], [bx, by + h], [bx, by]]);
+  } else if (kind === 'circle') {
+    paths.push(ellipsePts(cx, cy, w / 2, h / 2));
+  } else if (kind === 'axes') {
+    var hx = x2, hy = y1, vy = y2;
+    paths.push([[x1, y1], [hx, hy]], [[x1, y1], [x1, vy]]);
+    paths.push(headPts(x1, y1, hx, hy, Math.min(18, Math.max(7, Math.abs(hx - x1) * 0.16))));
+    paths.push(headPts(x1, y1, x1, vy, Math.min(18, Math.max(7, Math.abs(vy - y1) * 0.16))));
+  } else if (kind === 'lens') {
+    var top = [cx, by], bot = [cx, by + h];
+    paths.push(quadPts(top, [bx, cy + (y1 < y2 ? -h * 0.1 : h * 0.1)], bot, 18));
+    paths.push(quadPts(bot, [bx + w, cy], top, 18));
+  } else if (kind === 'arrow') {
+    paths.push([[x1, y1], [x2, y2]]);
+    paths.push(headPts(x1, y1, x2, y2, Math.min(20, Math.max(7, L * 0.17))));
+  } else {
+    paths.push([[x1, y1], [x2, y2]]);
+  }
+  return { paths: paths, dots: dots, texts: texts, dash: kind === 'dashed' ? [7, 5] : null };
+}
+
+/* Повна геометрія штриха в координатах сторінки */
+function geom(st) {
+  var out = { paths: [], dots: [], texts: [], dash: null };
+  if (!st) return out;
+  if (st.t === 'p') { if (st.pts && st.pts.length >= 2) out.paths.push(st.pts); return out; }
+  var kind = SHAPES[st.k] ? st.k : 'line';
+  var def = SHAPES[kind];
+ out.sharp = !!SHARP[kind];
+  var x1 = num(st.x1), y1 = num(st.y1), x2 = num(st.x2), y2 = num(st.y2);
+  var dx = x2 - x1, dy = y2 - y1, L = Math.sqrt(dx * dx + dy * dy);
+  if (L < 0.6) return out;
+  if (def.rot) {
+    var h = Math.max(13, Math.min(84, L * (def.ratio || 0.4)));
+    var ca = dx / L, sa = dy / L;
+    var g = localShape(kind, L, h);
+    var T = function (p) { return [x1 + p[0] * ca - p[1] * sa, y1 + p[0] * sa + p[1] * ca]; };
+    var i, j, path;
+    for (i = 0; i < g.paths.length; i++) {
+      path = [];
+      for (j = 0; j < g.paths[i].length; j++) { var q = T(g.paths[i][j]); path.push(q[0], q[1]); }
+      out.paths.push(path);
+    }
+    for (i = 0; i < g.dots.length; i++) { var dq = T(g.dots[i]); out.dots.push([dq[0], dq[1], g.dots[i][2]]); }
+    for (i = 0; i < g.texts.length; i++) {
+      var tq = T(g.texts[i]);
+      out.texts.push({ x: tq[0], y: tq[1], size: g.texts[i][2], text: g.texts[i][3], angle: Math.atan2(dy, dx) });
+    }
+  } else {
+    var s = screenShape(kind, x1, y1, x2, y2);
+    out.paths = s.paths.map(function (path) {
+ var flat = [];
+ for (var pi = 0; pi < path.length; pi++) flat.push(path[pi][0], path[pi][1]);
+ return flat;
+ });
+ out.dots = s.dots; out.texts = []; out.dash = s.dash || null;
+  }
+  return out;
+}
+
+/* ---------- малювання ---------- */
+
+function jitter(pts, seed, amp) {
+  var out = new Array(pts.length), n = pts.length / 2;
+  for (var i = 0; i < n; i++) {
+    var jx = (rnd(seed + i * 131) - 0.5) * amp;
+    var jy = (rnd(seed + i * 197 + 17) - 0.5) * amp;
+    out[i * 2] = pts[i * 2] + jx;
+    out[i * 2 + 1] = pts[i * 2 + 1] + jy;
+  }
+  return out;
+}
+
+function trace(ctx, pts, dash, sharp) {
+  if (!pts || pts.length < 4) {
+    if (pts && pts.length === 2) { ctx.beginPath(); ctx.arc(pts[0], pts[1], 0.8, 0, Math.PI * 2); ctx.fill(); }
+    return;
+  }
+  ctx.beginPath();
+  ctx.moveTo(pts[0], pts[1]);
+  var i;
+  if (pts.length > 6 && !sharp) {
+    for (i = 2; i < pts.length - 2; i += 2) {
+      ctx.quadraticCurveTo(pts[i], pts[i + 1], (pts[i] + pts[i + 2]) / 2, (pts[i + 1] + pts[i + 3]) / 2);
+    }
+  } else {
+    for (i = 2; i < pts.length; i += 2) ctx.lineTo(pts[i], pts[i + 1]);
+  }
+  ctx.lineTo(pts[pts.length - 2], pts[pts.length - 1]);
+  if (dash) ctx.setLineDash(dash);
+  ctx.stroke();
+  if (dash) ctx.setLineDash([]);
+}
+
+function drawText(ctx, t, color) {
+  var f = {};
+  try { f = (t.font && NB.fonts.get(t.font)) || {}; } catch (e) {}
+  var fam = f.family || f.id || 'Caveat';
+  ctx.save();
+  ctx.translate(t.x, t.y);
+  if (t.angle) ctx.rotate(t.angle);
+  ctx.fillStyle = color;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.font = '400 ' + Math.max(8, t.size) + 'px "' + fam + '", "Segoe Script", "Segoe Print", cursive';
+  try { ctx.letterSpacing = '0px'; } catch (e) {}
+  ctx.fillText(t.text, 0, 0);
+  ctx.restore();
+}
+
+function drawStroke(ctx, st) {
+  if (!st) return;
+  var g = geom(st);
+  if (!g.paths.length && !g.texts.length) return;
+  var seed = (st.s || 1) | 0;
+  var w = Math.max(0.7, num(st.w) || 2);
+  var color = st.c || '#1f3a6e';
+  var hand = live();
+  var amp = (0.35 + hand * 0.9) * (0.5 + w * 0.16) + (st.t === 'p' ? 0.15 : 0.35);
+  ctx.save();
+  ctx.strokeStyle = color;
+  ctx.fillStyle = color;
+  ctx.lineWidth = w;
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  try { ctx.letterSpacing = '0px'; } catch (e) {}
+  var i, jp;
+  for (i = 0; i < g.paths.length; i++) {
+    if (!g.paths[i] || g.paths[i].length < 2) continue;
+    jp = jitter(g.paths[i], seed + i * 977, amp);
+    trace(ctx, jp, g.dash, g.sharp);
+    if (st.t === 'f' && w >= 1.2) {
+      ctx.globalAlpha = 0.34;
+      ctx.lineWidth = Math.max(0.6, w * 0.75);
+      trace(ctx, jitter(g.paths[i], seed + i * 977 + 53, amp * 1.7), g.dash, g.sharp);
+      ctx.globalAlpha = 1;
+      ctx.lineWidth = w;
+    }
+  }
+  for (i = 0; i < g.dots.length; i++) {
+    ctx.beginPath();
+    ctx.arc(g.dots[i][0], g.dots[i][1], Math.max(0.9, g.dots[i][2]), 0, Math.PI * 2);
+    ctx.fill();
+  }
+  for (i = 0; i < g.texts.length; i++) drawText(ctx, g.texts[i], color);
+  ctx.restore();
+}
+
+function draw(ctx, page) {
+  var arr = page && page.ink;
+  if (!arr || !arr.length) return;
+  ctx.save();
+  for (var i = 0; i < arr.length; i++) drawStroke(ctx, arr[i]);
+  ctx.restore();
+}
+
+/* ---------- влучання гумки ---------- */
+
+function distSeg(px, py, x1, y1, x2, y2) {
+  var dx = x2 - x1, dy = y2 - y1;
+  var len = dx * dx + dy * dy;
+  var t = len > 0 ? ((px - x1) * dx + (py - y1) * dy) / len : 0;
+  t = t < 0 ? 0 : (t > 1 ? 1 : t);
+  var qx = x1 + dx * t - px, qy = y1 + dy * t - py;
+  return Math.sqrt(qx * qx + qy * qy);
+}
+
+function hit(st, x, y, r) {
+  var lim = (r || 7) + Math.max(1, num(st.w) || 2) * 0.5;
+  var g = geom(st), i, j, p;
+  for (i = 0; i < g.paths.length; i++) {
+    p = g.paths[i];
+    if (p.length === 2 && Math.abs(p[0] - x) < lim && Math.abs(p[1] - y) < lim) return true;
+    for (j = 0; j + 3 < p.length; j += 2) {
+      if (distSeg(x, y, p[j], p[j + 1], p[j + 2], p[j + 3]) <= lim) return true;
+    }
+  }
+  for (i = 0; i < g.dots.length; i++) {
+    var dx = g.dots[i][0] - x, dy = g.dots[i][1] - y;
+    if (Math.sqrt(dx * dx + dy * dy) <= lim + g.dots[i][2]) return true;
+  }
+  return false;
+}
+
+NB.ink = {
+  SHAPES: SHAPES,
+  defaultLen: function (kind) { return DEFAULT_LEN[kind] || 130; },
+  geometry: geom,
+  draw: draw,
+  drawStroke: drawStroke,
+  hit: hit
+};
+})(window.NB);
+
 </script>
 <script>
 /* Аішка — локальна помічниця з письма: розуміє команди українською і перетворює їх на дії зі сторінками. */
@@ -2461,7 +2858,8 @@ window.NB = window.NB || {};
       marginX: 75, marginY: 64, marginRight: 46,
       ruleColor: '#9db4cc', ruleW: 1, showRules: true, marginLine: true, rulesOverBg: false,
       bg: { src: null, w: 0, h: 0, fit: 'cover', rot: 0, scale: 1, dx: 0, dy: 0, opacity: 1, brightness: 1, contrast: 1 },
-      blocks: []
+      ink: [],
+ blocks: []
     };
   }
 
@@ -2505,7 +2903,7 @@ window.NB = window.NB || {};
   /* ---------- історія ---------- */
 
   function snapshot() {
-    return JSON.stringify({ pages: S.doc.pages, active: S.doc.active, defaults: S.doc.defaults, customFonts: S.doc.customFonts, hand: S.doc.hand });
+    return JSON.stringify({ pages: S.doc.pages, active: S.doc.active, defaults: S.doc.defaults, customFonts: S.doc.customFonts, hand: S.doc.hand, ink: S.doc.ink });
   }
 
   function pushHistory(snap) {
@@ -2550,6 +2948,7 @@ window.NB = window.NB || {};
     try { d = JSON.parse(str); } catch (e) { return; }
     S.doc.pages = d.pages; S.doc.active = d.active; S.doc.defaults = d.defaults; S.doc.customFonts = d.customFonts || [];
     if (d.hand) { S.doc.hand = d.hand; NB.render.setHand(S.doc.hand); }
+ if (d.ink) S.doc.ink = d.ink; else delete S.doc.ink;
     S.selected = null; S.editing = null; editor.classList.remove('on');
     NB.fonts.ensure(allFontIds()).then(preloadPages).then(function () {
       buildPageList(); render(); sync(); saveSoon();
@@ -2646,6 +3045,14 @@ window.NB = window.NB || {};
     pageWrap.style.width = (s.w * S.zoom) + 'px';
     pageWrap.style.height = (s.h * S.zoom) + 'px';
     ctx.setTransform(scale, 0, 0, scale, 0, 0);
+ if (inkCanvas) {
+   inkCanvas.width = canvas.width;
+   inkCanvas.height = canvas.height;
+   inkCanvas.style.width = canvas.style.width;
+   inkCanvas.style.height = canvas.style.height;
+   inkCtx.setTransform(scale, 0, 0, scale, 0, 0);
+   inkCtx.clearRect(0, 0, s.w, s.h);
+ }
     NB.render.setHand(S.doc.hand);
     S.boxes = NB.render.draw(ctx, page, { selectedId: S.selected, guide: S.guide });
  updateEmptyHint();
@@ -2908,6 +3315,7 @@ function createBlockAt(p) {
 
   function onPointerDown(e) {
     if (e.button !== 0) return;
+ if (S.tool === 'draw') { if (e.preventDefault) e.preventDefault(); hideHint(); beginInk(e); return; }
     if (S.editing) { endEditing(); }
     var p = toPage(e);
     var hit = hitTest(p);
@@ -2943,6 +3351,7 @@ function createBlockAt(p) {
   }
 
   function onPointerMove(e) {
+ if (S.tool === 'draw') { if (inkLive.mode) { if (e.preventDefault) e.preventDefault(); moveInk(e); } return; }
     var p = toPage(e);
     if (press && !drag) {
       var mx = p.x - press.p.x, my = p.y - press.p.y;
@@ -2977,6 +3386,7 @@ function createBlockAt(p) {
   }
 
   function onPointerUp() {
+ if (S.tool === 'draw') { finishInk(); return; }
     if (drag) {
       if (drag.moved) { S.guide = null; saveSoon(); }
       drag = null; press = null;
@@ -2995,7 +3405,190 @@ function createBlockAt(p) {
     if (S.guide) { S.guide = null; render(); }
   }
 
-  /* ---------- сторінки ---------- */
+  /* ---------- рукописні схеми ---------- */
+
+var inkCanvas = null, inkCtx = null;
+var inkLive = { st: null, pre: null, mode: null, erased: false };
+
+function pageInk(page) { return page.ink || (page.ink = []); }
+
+function inkPrefs() {
+ var d = S.doc;
+ if (!d.ink) d.ink = {};
+ if (!d.ink.color) d.ink.color = (d.defaults && d.defaults.color) || PALETTE[0];
+ if (!d.ink.w) d.ink.w = 2;
+ if (!d.ink.tool) d.ink.tool = 'pen';
+ if (!NB.ink.SHAPES[d.ink.shape]) d.ink.shape = 'resistor';
+ return d.ink;
+}
+
+function inkSeed() { return (Math.random() * 2147483647) | 0; }
+function inkRadius() { return 10 / Math.max(0.45, S.zoom); }
+
+function clearInkPreview() {
+ if (!inkCtx) return;
+ inkCtx.save();
+ inkCtx.setTransform(1, 0, 0, 1, 0, 0);
+ inkCtx.clearRect(0, 0, inkCanvas.width, inkCanvas.height);
+ inkCtx.restore();
+}
+
+function drawInkPreview() {
+ clearInkPreview();
+ if (inkLive.st) NB.ink.drawStroke(inkCtx, inkLive.st);
+}
+
+function beginInk(e) {
+ var p = toPage(e);
+ var prefs = inkPrefs();
+ inkLive.pre = snapshot();
+ inkLive.erased = false;
+ try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
+ if (prefs.tool === 'eraser') {
+   inkLive.mode = 'erase';
+   eraseInkAt(p);
+   return;
+ }
+ inkLive.mode = 'draw';
+ if (prefs.tool === 'shape') {
+   inkLive.st = { t: 'f', k: prefs.shape, x1: p.x, y1: p.y, x2: p.x, y2: p.y, c: prefs.color, w: prefs.w, s: inkSeed(), f: (S.doc.defaults && S.doc.defaults.font) || 'Caveat' };
+ } else {
+   inkLive.st = { t: 'p', pts: [p.x, p.y], c: prefs.color, w: prefs.w, s: inkSeed() };
+ }
+ drawInkPreview();
+}
+
+function moveInk(e) {
+ var p = toPage(e);
+ if (inkLive.mode === 'erase') { eraseInkAt(p); return; }
+ var st = inkLive.st;
+ if (!st) return;
+ if (st.t === 'p') {
+   var pts = st.pts, n = pts.length;
+   var dx = p.x - pts[n - 2], dy = p.y - pts[n - 1];
+   var step = 1.4 / Math.max(0.45, S.zoom);
+   if (dx * dx + dy * dy < step * step) return;
+   pts.push(p.x, p.y);
+ } else {
+   st.x2 = p.x; st.y2 = p.y;
+ }
+ drawInkPreview();
+}
+
+/* короткий клік по фігурі ставить її типового розміру */
+function settleShape(st, page) {
+ var s = NB.render.size(page);
+ var len = Math.sqrt((st.x2 - st.x1) * (st.x2 - st.x1) + (st.y2 - st.y1) * (st.y2 - st.y1));
+ if (len >= 10) return;
+ var L = NB.ink.defaultLen(st.k);
+ var flat = st.k === 'rect' || st.k === 'circle' || st.k === 'axes' || st.k === 'lens';
+ var w = Math.min(L, s.w * 0.5);
+ var h = flat ? Math.min(w * 0.62, s.h * 0.4) : 0;
+ st.x2 = st.x1 + w;
+ st.y2 = st.y1 + h;
+ if (st.x2 > s.w - 12) { st.x1 -= st.x2 - (s.w - 12); st.x2 = s.w - 12; }
+ if (st.y2 > s.h - 12) { st.y1 -= st.y2 - (s.h - 12); st.y2 = s.h - 12; }
+}
+
+function finishInk() {
+ var page = activePage();
+ if (inkLive.mode === 'erase') {
+   var changed = inkLive.erased;
+   inkLive.mode = null;
+   if (changed) { pushHistory(inkLive.pre); sync(); saveSoon(); }
+   inkLive.pre = null; inkLive.erased = false;
+   return;
+ }
+ var st = inkLive.st, pre = inkLive.pre;
+ inkLive.st = null; inkLive.mode = null; inkLive.pre = null;
+ if (!st) { clearInkPreview(); return; }
+ if (st.t === 'f') settleShape(st, page);
+ pageInk(page).push(st);
+ pushHistory(pre);
+ render(); sync(); saveSoon();
+}
+
+function eraseInkAt(p) {
+ var page = activePage();
+ var arr = page.ink;
+ if (!arr || !arr.length) return;
+ var thr = inkRadius(), hitAny = false;
+ for (var i = arr.length - 1; i >= 0; i--) {
+   if (NB.ink.hit(arr[i], p.x, p.y, thr)) { arr.splice(i, 1); hitAny = true; }
+ }
+ if (!hitAny) return;
+ inkLive.erased = true;
+ render();
+ saveSoon();
+}
+
+function syncInk() {
+ if (!S.doc) return;
+ var prefs = inkPrefs();
+ $$('#inkColors .ink-color').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.color === prefs.color ? 'true' : 'false'); });
+ $$('#inkShapes .ink-chip').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.shape === prefs.shape ? 'true' : 'false'); });
+ $$('.ink-btn[data-ink]').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.ink === prefs.tool ? 'true' : 'false'); });
+ var nm = $('#inkShapeName');
+ var sh = NB.ink.SHAPES[prefs.shape];
+ if (nm && sh) nm.textContent = sh.label;
+ var wv = $('#inkW'), wl = $('#inkWVal');
+ if (wv) wv.value = String(prefs.w);
+ if (wl) wl.textContent = String(prefs.w).replace('.0', '');
+ var shp = $('#inkShapes'), shpBtn = $('.ink-btn[data-ink="shape"]');
+ if (shpBtn && shp) shpBtn.setAttribute('aria-expanded', shp.hidden ? 'false' : 'true');
+}
+
+function buildInkUI() {
+ var colors = $('#inkColors');
+ if (colors && !colors.children.length) {
+   PALETTE.forEach(function (c) {
+     var b = document.createElement('button');
+     b.type = 'button'; b.className = 'ink-color';
+     b.dataset.color = c; b.style.background = c;
+     b.title = c; b.setAttribute('aria-label', 'Колір ' + c);
+     b.addEventListener('click', function () { inkPrefs().color = c; inkPrefs().tool = 'pen'; syncInk(); });
+     colors.appendChild(b);
+   });
+ }
+ var box = $('#inkShapes');
+ if (box && !box.children.length) {
+   Object.keys(NB.ink.SHAPES).forEach(function (k) {
+     var def = NB.ink.SHAPES[k];
+     var b = document.createElement('button');
+     b.type = 'button'; b.className = 'ink-chip'; b.dataset.shape = k;
+     b.title = def.label; b.setAttribute('aria-label', def.label);
+     b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">' + def.icon + '</svg><span>' + def.label + '</span>';
+     b.addEventListener('click', function () {
+       var pr = inkPrefs(); pr.shape = k; pr.tool = 'shape';
+       box.hidden = true;
+       syncInk();
+     });
+     box.appendChild(b);
+   });
+ }
+ $$('.ink-btn[data-ink]').forEach(function (b) {
+   b.addEventListener('click', function () {
+     var pr = inkPrefs(), want = b.dataset.ink;
+     var grid = $('#inkShapes');
+     if (want === 'shape') {
+       if (pr.tool === 'shape' && grid) grid.hidden = !grid.hidden;
+       else { pr.tool = 'shape'; if (grid) grid.hidden = false; }
+     } else {
+       pr.tool = want;
+       if (grid) grid.hidden = true;
+     }
+     syncInk();
+   });
+ });
+ var wv = $('#inkW');
+ if (wv) wv.addEventListener('input', function () {
+   inkPrefs().w = parseFloat(this.value) || 2;
+   syncInk();
+ });
+}
+
+/* ---------- сторінки ---------- */
+
 
   function buildPageList() {
     var list = $('#pageList');
@@ -3030,7 +3623,7 @@ function createBlockAt(p) {
   function deletePage(i) {
     if (S.doc.pages.length === 1) { toast('Має лишитися хоча б одна сторінка'); return; }
     var p = S.doc.pages[i];
-    if ((p.blocks.length || (p.bg && p.bg.src)) && !window.confirm('Видалити сторінку ' + (i + 1) + '?')) return;
+    if ((p.blocks.length || (p.bg && p.bg.src) || (p.ink && p.ink.length)) && !window.confirm('Видалити сторінку ' + (i + 1) + '?')) return;
     pushHistory();
     S.doc.pages.splice(i, 1);
     if (S.doc.active >= S.doc.pages.length) S.doc.active = S.doc.pages.length - 1;
@@ -3512,6 +4105,7 @@ function createBlockAt(p) {
   }
 
   function updateToolbar() {
+ syncInk();
     var b = selectedBlock();
     $('#undo').disabled = !S.history.length;
     $('#redo').disabled = !S.future.length;
@@ -3551,7 +4145,7 @@ function createBlockAt(p) {
  var box = $('#stageEmpty');
  if (!box) return;
  var page = S.doc.pages[S.doc.active];
- var empty = !!(page && (!page.blocks || !page.blocks.length) && !S.editing);
+ var empty = !!(page && (!page.blocks || !page.blocks.length) && !(page.ink && page.ink.length) && !S.editing);
  box.hidden = !empty || S.hideHint;
  }
 
@@ -3963,8 +4557,14 @@ function hideHint() {
 
   function setTool(tool) {
     S.tool = tool;
-    if (tool === 'select' && S.editing) endEditing();
-    canvas.style.cursor = tool === 'select' ? 'default' : 'text';
+    if (tool !== 'text' && S.editing) endEditing();
+ if (tool !== 'draw' && inkLive.mode) { inkLive.mode = null; inkLive.st = null; inkLive.pre = null; clearInkPreview(); }
+ document.body.classList.toggle('draw-mode', tool === 'draw');
+ var inkBar = $('#inkBar');
+ if (inkBar) inkBar.hidden = tool !== 'draw';
+ if (tool !== 'draw') { var inkGrid = $('#inkShapes'); if (inkGrid) inkGrid.hidden = true; }
+ if (tool === 'draw') { hideHint(); syncInk(); }
+    canvas.style.cursor = tool === 'draw' ? 'crosshair' : (tool === 'select' ? 'default' : 'text');
     updateToolbar();
   }
 
@@ -4024,7 +4624,7 @@ function hideHint() {
   }
 
   function exportProject() {
-    var payload = JSON.stringify({ version: 1, pages: S.doc.pages, active: S.doc.active, defaults: S.doc.defaults, customFonts: S.doc.customFonts, hand: S.doc.hand });
+    var payload = JSON.stringify({ version: 1, pages: S.doc.pages, active: S.doc.active, defaults: S.doc.defaults, customFonts: S.doc.customFonts, hand: S.doc.hand, ink: S.doc.ink });
     downloadBlob(new Blob([payload], { type: 'application/json' }), 'zoshyt-project.json');
     toast('Проєкт збережено');
   }
@@ -4037,6 +4637,8 @@ function hideHint() {
       pushHistory();
       S.doc.pages = d.pages;
       S.doc.active = d.active || 0;
+ if (d.ink) S.doc.ink = d.ink;
+ inkPrefs();
       S.doc.defaults = d.defaults || S.doc.defaults;
       S.doc.customFonts = d.customFonts || [];
       if (d.hand) { S.doc.hand = { link: d.hand.link !== false, live: d.hand.live == null ? 0.4 : Math.max(0, Math.min(1, Number(d.hand.live) || 0)) }; NB.render.setHand(S.doc.hand); }
@@ -4047,7 +4649,8 @@ function hideHint() {
       }
       await preloadPages();
       await NB.fonts.ensure(allFontIds());
-      buildPageList(); buildFontGrid(); render(); sync(); saveSoon();
+      S.doc.pages.forEach(function (p) { if (!Array.isArray(p.ink)) p.ink = []; });
+ buildPageList(); buildFontGrid(); render(); sync(); saveSoon();
       toast('Проєкт відкрито');
     } catch (e) {
       toast('Не вдалося відкрити файл проєкту', true);
@@ -4239,7 +4842,49 @@ function hideHint() {
      check('зв’язки не змінюють ширину рядка', Math.abs(hsOn.w - hsOff.w) <= 3, hsOn.w + ' vs ' + hsOff.w);
      check('живість не ламає рядок', Math.abs(hsLive.w - hsOff.w) <= 6, hsLive.w + ' vs ' + hsOff.w);
 
-     // скасування
+     // рукописні схеми
+var inkPage = { size: 'a4', paper: 'blank', cell: 18.9, line: 18.9, marginX: 10, marginY: 10, marginRight: 10, showRules: false, marginLine: false, blocks: [],
+  ink: [{ t: 'p', pts: [80, 90, 130, 140, 185, 105, 240, 150], c: '#1f3a6e', w: 2, s: 7 }] };
+var inkCv = NB.render.renderToCanvas(inkPage, 1);
+var inkData = inkCv.getContext('2d').getImageData(0, 0, inkCv.width, inkCv.height).data;
+var inkDark = 0, inkMin = 1e9, inkMax = -1;
+for (var ik = 0; ik < inkData.length; ik += 4) {
+  if (inkData[ik + 3] > 40 && inkData[ik] < 200) {
+    inkDark++;
+    var ikx = (ik / 4) % inkCv.width;
+    if (ikx < inkMin) inkMin = ikx;
+    if (ikx > inkMax) inkMax = ikx;
+  }
+}
+check('перо лишає слід на папері', inkDark > 40, String(inkDark));
+check('слід там, де вели руку', inkMin > 70 && inkMax < 250, inkMin + '…' + inkMax);
+var shapesOk = true;
+Object.keys(NB.ink.SHAPES).forEach(function (k) {
+  var g = NB.ink.geometry({ t: 'f', k: k, x1: 100, y1: 100, x2: 260, y2: 140 });
+  if (!g.paths.length) shapesOk = false;
+  for (var pi = 0; pi < g.paths.length; pi++) {
+    for (var pj = 0; pj < g.paths[pi].length; pj++) if (!isFinite(g.paths[pi][pj])) shapesOk = false;
+  }
+});
+check('усі фігури мають геометрію', shapesOk, String(Object.keys(NB.ink.SHAPES).length));
+var drawOk = true;
+['resistor', 'lamp', 'battery', 'circle', 'arrow'].forEach(function (k) {
+  var tc = NB.render.renderToCanvas({ size: 'a4', paper: 'blank', cell: 18.9, line: 18.9, marginX: 10, marginY: 10, marginRight: 10, showRules: false, marginLine: false, blocks: [],
+    ink: [{ t: 'f', k: k, x1: 100, y1: 120, x2: 260, y2: 160, c: '#1f3a6e', w: 2, s: 3 }] }, 1);
+  var td = tc.getContext('2d').getImageData(0, 0, tc.width, tc.height).data, n = 0;
+  for (var ti = 0; ti < td.length; ti += 4) if (td[ti + 3] > 40 && td[ti] < 200) n++;
+  if (n < 20) drawOk = false;
+});
+check('символи лягають на папір', drawOk);
+check('гумка влучає в лінію', NB.ink.hit(inkPage.ink[0], 130, 140, 6) === true);
+check('гумка не чіпає порожнє', NB.ink.hit(inkPage.ink[0], 420, 420, 6) === false);
+var inkSnapshot = snapshot();
+inkPage.ink.push({ t: 'f', k: 'battery', x1: 100, y1: 300, x2: 220, y2: 300, c: '#1f3a6e', w: 2, s: 5 });
+check('фігура додається на сторінку', inkPage.ink.length === 2);
+inkPage.ink.pop();
+check('скасування прибирає фігуру', snapshot() === inkSnapshot);
+
+// скасування
     applySnapshot(startSnap);
     setTimeout(function () {
       check('скасувати повертає початковий стан', snapshot() === startSnap);
@@ -4713,6 +5358,7 @@ function hideHint() {
 
     if (e.key === 'Escape') {
       if ($('#helpModal').classList.contains('on')) { $('#helpModal').classList.remove('on'); return; }
+ if ($('#inkShapes') && !$('#inkShapes').hidden) { $('#inkShapes').hidden = true; syncInk(); return; }
       S.selected = null; render(); sync();
       return;
     }
@@ -4720,6 +5366,7 @@ function hideHint() {
     if (!b) {
       if (e.key.toLowerCase() === 't') setTool('text');
       if (e.key.toLowerCase() === 'v') setTool('select');
+ if (e.key.toLowerCase() === 'd') setTool('draw');
       return;
     }
     var step = e.shiftKey ? 5 : 1;
@@ -4738,6 +5385,7 @@ function hideHint() {
     if (e.key === 'Enter') { e.preventDefault(); startEditing(b); return; }
     if (e.key.toLowerCase() === 't') setTool('text');
     if (e.key.toLowerCase() === 'v') setTool('select');
+ if (e.key.toLowerCase() === 'd') setTool('draw');
   }
 
   /* ---------- запуск ---------- */
@@ -4765,8 +5413,11 @@ function hideHint() {
     pageWrap = $('#pageWrap');
     editor = $('#editor');
     stage = $('#stage');
+ inkCanvas = $('#inkCanvas');
+ inkCtx = inkCanvas ? inkCanvas.getContext('2d') : null;
 
     buildSwatches();
+ buildInkUI();
     bind();
     // на телефоні PNG переїжджає в панель інструментів, щоб шапка лишалась у два рядки
     if (isPhone()) { var pngBtn = $('#btnPng'), toolsBox = $('.tools'); if (pngBtn && toolsBox) toolsBox.appendChild(pngBtn); }
@@ -4783,7 +5434,9 @@ function hideHint() {
     S.doc.hand = { link: hd.link !== false, live: hd.live == null ? 0.4 : Math.max(0, Math.min(1, Number(hd.live) || 0)) };
     NB.render.setHand(S.doc.hand);
     S.doc.customFonts = S.doc.customFonts || [];
-    S.doc.active = clamp(S.doc.active || 0, 0, S.doc.pages.length - 1);
+    S.doc.pages.forEach(function (p) { if (!Array.isArray(p.ink)) p.ink = []; });
+ inkPrefs();
+ S.doc.active = clamp(S.doc.active || 0, 0, S.doc.pages.length - 1);
 
     for (var i = 0; i < S.doc.customFonts.length; i++) {
  var cf = S.doc.customFonts[i];
@@ -4800,7 +5453,8 @@ function hideHint() {
     fitZoom();
     render();
     sync();
-    canvas.style.cursor = 'text';
+    syncInk();
+ canvas.style.cursor = 'text';
   }
 
   NB.app = { S: S, buildPageList: buildPageList, saveSoon: saveSoon, applyFont: applyFont, render: render, sync: sync, init: init, selfTest: selfTest, debugEditor: debugEditor, aiSend: aiSendText, aiOpen: aiOpenPanel };

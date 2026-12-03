@@ -41,7 +41,11 @@
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 3l7 17 2.5-6.5L20 11z"/></svg>
       <span>Виділяти</span>
     </button>
-    <span class="tb-sep"></span>
+    <button class="tool" data-tool="draw" aria-pressed="false" title="Малювати схеми (D)">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l3.2-1 10.6-10.6-2.2-2.2L5 16.8z"/><path d="M14 6.2l2.2 2.2"/><path d="M3 4h4"/></svg>
+<span>Схеми</span>
+</button>
+<span class="tb-sep"></span>
     <button class="icon-btn" id="undo" title="Скасувати (Ctrl+Z)" disabled>↶</button>
     <button class="icon-btn" id="redo" title="Повторити (Ctrl+Shift+Z)" disabled>↷</button>
     <button class="icon-btn" id="duplicate" title="Дублювати (Ctrl+D)" disabled>⧉</button>
@@ -80,10 +84,32 @@
     <div class="stage-inner" id="stageInner">
       <div class="page-wrap" id="pageWrap">
         <canvas id="canvas" aria-label="Сторінка зошита"></canvas>
+<canvas id="inkCanvas" class="ink-canvas" aria-hidden="true"></canvas>
         <textarea id="editor" class="editor" spellcheck="false" autocapitalize="sentences" aria-label="Редагування тексту"></textarea>
       </div>
     </div>
-    <div class="stage-panel" id="stageEmpty" hidden>
+    <div class="ink-bar" id="inkBar" hidden>
+<div class="ink-tools" role="toolbar" aria-label="Малювання схем">
+<button class="ink-btn" type="button" data-ink="pen" aria-pressed="true" title="Ручка — малюйте від руки">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l3.2-1 10.6-10.6-2.2-2.2L5 16.8z"/><path d="M14 6.2l2.2 2.2"/><path d="M3 4h4"/></svg>
+<span>Ручка</span>
+</button>
+<button class="ink-btn" type="button" data-ink="shape" aria-pressed="false" aria-expanded="false" aria-controls="inkShapes" title="Фігури для схем">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 20L13 10"/><path d="M13 10l2 2"/><rect x="13" y="4" width="8" height="8" rx="1"/></svg>
+<span id="inkShapeName">Фігури</span>
+</button>
+<button class="ink-btn" type="button" data-ink="eraser" aria-pressed="false" title="Гумка — стирайте намальоване">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 20H5l-2-3 9-9 5 5-7 7z"/><path d="M11 9l5 5"/></svg>
+<span>Гумка</span>
+</button>
+<span class="ink-sep" aria-hidden="true"></span>
+<div class="ink-colors" id="inkColors" role="group" aria-label="Колір пасти"></div>
+<label class="ink-w" title="Товщина лінії"><input type="range" id="inkW" min="1" max="5" step="0.5" value="2" aria-label="Товщина лінії"><span id="inkWVal">2</span></label>
+</div>
+<div class="ink-shapes" id="inkShapes" role="group" aria-label="Фігури" hidden></div>
+</div>
+
+<div class="stage-panel" id="stageEmpty" hidden>
       <h3>Сторінка порожня</h3>
       <p>Клікніть по рядку чи клітинці — і друкуйте. Або завантажте фото свого зошита, щоб писати поверх нього.</p>
       <div class="row">
@@ -363,13 +389,15 @@
       <li>Свої сторінки: <b>＋ Сторінки</b> у шапці або <b>Завантажити сторінку</b> у вкладці «Папір».</li>
       <li>Фото почерку: вкладка <b>З фото</b> — підберемо схожий шрифт і колір.</li>
  <li><b>Аішка</b> — кнопка «✍ Аішка» внизу сторінки: надиктуйте текст, і вона сама напише його на сторінках. А ще змінить шрифт, пасту, товщину, додасть сторінки — скажіть «допомога».</li>
-        <li>Скан зошита: перетягніть файл просто на сторінку — він стане тлом, а «Визначити лінійку» поставить сітку на справжні лінії.</li>
+        <li>Схеми з фізики: кнопка <b>Схеми</b> (клавіша <b>D</b>) — малюйте рукою від краю до краю, як ручкою, або виберіть фігуру (резистор, батарея, лампа, котушка, стрілка, осі) й протягніть її по сторінці. Гумка стирає намальоване, а колір і товщина — як у пасти.</li>
+<li>Скан зошита: перетягніть файл просто на сторінку — він стане тлом, а «Визначити лінійку» поставить сітку на справжні лінії.</li>
         <li>Збереження: <b>Ctrl</b>+<b>S</b>, проєкт файлом — кнопки <b>.json</b> під списком сторінок.</li>
     </ul>
     <h3>Гарячі клавіші</h3>
     <div class="kbd-list">
       <kbd>T</kbd><span>писати (клік по рядку створює текст)</span>
       <kbd>V</kbd><span>виділяти й перетягувати</span>
+<kbd>D</kbd><span>малювати схеми рукою</span>
       <kbd>Ctrl</kbd><kbd>Z</kbd><span>скасувати</span>
       <kbd>Ctrl</kbd><kbd>Shift</kbd><kbd>Z</kbd><span>повторити</span>
       <kbd>Ctrl</kbd><kbd>D</kbd><span>дублювати текст</span>
@@ -391,6 +419,7 @@
 <script src="js/fonts.js"></script>
 <script src="js/photo.js"></script>
 <script src="js/render.js"></script>
+<script src="js/ink.js"></script>
 <script src="js/ai.js"></script>
 <script src="js/app.js"></script>
 </body>
