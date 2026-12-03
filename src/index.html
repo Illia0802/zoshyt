@@ -1,0 +1,397 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<base href="./">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#1f4d73">
+<title>Зошит — рукописний текст на папері</title>
+<meta name="description" content="Рукописний текст на сторінках зошита: власні шрифти, паста, зв’язки літер, Аішка під диктовку. Працює у браузері — на комп’ютері й телефоні.">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22zg%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%233d80ae%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%231a3f60%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2215%22%20fill%3D%22url(%23zg)%22%2F%3E%3Cpath%20d%3D%22M19%2011h21.5L48%2018.5V50a3%203%200%200%201-3%203H19a3%203%200%200%201-3-3V14a3%203%200%200%201%203-3z%22%20fill%3D%22%23fffdf6%22%2F%3E%3Cpath%20d%3D%22M40.5%2011L48%2018.5h-7.5z%22%20fill%3D%22%23e7e1d1%22%2F%3E%3Cpath%20d%3D%22M22%2024.5h18M22%2030.5h18%22%20stroke%3D%22%23a9bdcb%22%20stroke-width%3D%222.3%22%20stroke-linecap%3D%22round%22%2F%3E%3Cpath%20d%3D%22M20%2045c4-0.6%207.2-4.2%209.6-8%202-3.2%204.6-6.6%207.4-6.2%202.6%200.3%203.6%203%202.2%204.8-1.3%201.7-3.9%201.4-4.6-0.6-0.8-2.3%201.2-4.4%203.8-4.6%22%20stroke%3D%22%23e9b95f%22%20stroke-width%3D%223.4%22%20stroke-linecap%3D%22round%22%20fill%3D%22none%22%2F%3E%3C%2Fsvg%3E">
+<link rel="mask-icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22zg%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%233d80ae%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%231a3f60%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2215%22%20fill%3D%22url(%23zg)%22%2F%3E%3Cpath%20d%3D%22M19%2011h21.5L48%2018.5V50a3%203%200%200%201-3%203H19a3%203%200%200%201-3-3V14a3%203%200%200%201%203-3z%22%20fill%3D%22%23fffdf6%22%2F%3E%3Cpath%20d%3D%22M40.5%2011L48%2018.5h-7.5z%22%20fill%3D%22%23e7e1d1%22%2F%3E%3Cpath%20d%3D%22M22%2024.5h18M22%2030.5h18%22%20stroke%3D%22%23a9bdcb%22%20stroke-width%3D%222.3%22%20stroke-linecap%3D%22round%22%2F%3E%3Cpath%20d%3D%22M20%2045c4-0.6%207.2-4.2%209.6-8%202-3.2%204.6-6.6%207.4-6.2%202.6%200.3%203.6%203%202.2%204.8-1.3%201.7-3.9%201.4-4.6-0.6-0.8-2.3%201.2-4.4%203.8-4.6%22%20stroke%3D%22%23e9b95f%22%20stroke-width%3D%223.4%22%20stroke-linecap%3D%22round%22%20fill%3D%22none%22%2F%3E%3C%2Fsvg%3E" color="#1f4d73">
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22zg%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%233d80ae%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%231a3f60%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2215%22%20fill%3D%22url(%23zg)%22%2F%3E%3Cpath%20d%3D%22M19%2011h21.5L48%2018.5V50a3%203%200%200%201-3%203H19a3%203%200%200%201-3-3V14a3%203%200%200%201%203-3z%22%20fill%3D%22%23fffdf6%22%2F%3E%3Cpath%20d%3D%22M40.5%2011L48%2018.5h-7.5z%22%20fill%3D%22%23e7e1d1%22%2F%3E%3Cpath%20d%3D%22M22%2024.5h18M22%2030.5h18%22%20stroke%3D%22%23a9bdcb%22%20stroke-width%3D%222.3%22%20stroke-linecap%3D%22round%22%2F%3E%3Cpath%20d%3D%22M20%2045c4-0.6%207.2-4.2%209.6-8%202-3.2%204.6-6.6%207.4-6.2%202.6%200.3%203.6%203%202.2%204.8-1.3%201.7-3.9%201.4-4.6-0.6-0.8-2.3%201.2-4.4%203.8-4.6%22%20stroke%3D%22%23e9b95f%22%20stroke-width%3D%223.4%22%20stroke-linecap%3D%22round%22%20fill%3D%22none%22%2F%3E%3C%2Fsvg%3E">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Зошит">
+<meta property="og:locale" content="uk_UA">
+<meta property="og:title" content="Зошит — рукописний текст на папері">
+<meta property="og:description" content="Пишіть на сторінках зошита як від руки: власні шрифти, паста, зв’язки літер. Аішка напише під диктовку. У браузері, без реєстрації.">
+<meta property="og:url" content="https://illia0802.github.io/zoshyt/">
+<meta property="og:image" content="https://illia0802.github.io/zoshyt/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="assets/fonts.css">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 64 64" focusable="false" aria-hidden="true"><defs><linearGradient id="zg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3d80ae"/><stop offset="1" stop-color="#1a3f60"/></linearGradient></defs><rect width="64" height="64" rx="15" fill="url(#zg)"/><path d="M19 11h21.5L48 18.5V50a3 3 0 0 1-3 3H19a3 3 0 0 1-3-3V14a3 3 0 0 1 3-3z" fill="#fffdf6"/><path d="M40.5 11L48 18.5h-7.5z" fill="#e7e1d1"/><path d="M22 24.5h18M22 30.5h18" stroke="#a9bdcb" stroke-width="2.3" stroke-linecap="round"/><path d="M20 45c4-0.6 7.2-4.2 9.6-8 2-3.2 4.6-6.6 7.4-6.2 2.6 0.3 3.6 3 2.2 4.8-1.3 1.7-3.9 1.4-4.6-0.6-0.8-2.3 1.2-4.4 3.8-4.6" stroke="#e9b95f" stroke-width="3.4" stroke-linecap="round" fill="none"/></svg></span>
+    <div class="brand-text"><strong>Зошит</strong><span>рукописний текст на папері</span></div>
+  </div>
+
+  <div class="tools" role="toolbar" aria-label="Інструменти">
+    <button class="tool" data-tool="text" aria-pressed="true" title="Писати (T)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19l7-7-3-3-7 7v3z"/><path d="M18 13l-3-3"/><path d="M5 5h6"/></svg>
+      <span>Писати</span>
+    </button>
+    <button class="tool" data-tool="select" aria-pressed="false" title="Виділяти (V)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 3l7 17 2.5-6.5L20 11z"/></svg>
+      <span>Виділяти</span>
+    </button>
+    <span class="tb-sep"></span>
+    <button class="icon-btn" id="undo" title="Скасувати (Ctrl+Z)" disabled>↶</button>
+    <button class="icon-btn" id="redo" title="Повторити (Ctrl+Shift+Z)" disabled>↷</button>
+    <button class="icon-btn" id="duplicate" title="Дублювати (Ctrl+D)" disabled>⧉</button>
+    <button class="icon-btn" id="deleteBlock" title="Видалити (Del)" disabled>🗑</button>
+  </div>
+
+  <div class="actions">
+    <label class="btn ghost" for="pageInput" title="Завантажити власні сторінки">
+      <span aria-hidden="true">＋</span> <span class="btn-tx">Стор.</span>
+    </label>
+    <input type="file" id="pageInput" accept="image/*" multiple hidden>
+    <div class="zoom" role="group" aria-label="Масштаб">
+      <button id="zoomOut" title="Зменшити">−</button>
+      <span id="zoomLabel">100%</span>
+      <button id="zoomIn" title="Збільшити">+</button>
+    </div>
+    <button class="btn" id="btnPng" title="Експорт сторінки в PNG">PNG</button>
+    <button class="btn primary" id="btnPdf" title="Друк або збереження в PDF">PDF / друк</button>
+    <button class="icon-btn" id="btnHelp" title="Довідка" aria-label="Довідка">?</button>
+  </div>
+</header>
+
+<main class="workspace">
+
+  <aside class="rail" aria-label="Сторінки">
+    <div class="rail-head"><span>Сторінки</span><button class="icon-btn" id="addPage" title="Додати сторінку" style="width:22px;height:22px;font-size:15px">＋</button></div>
+    <div class="pages" id="pageList"></div>
+    <div class="rail-foot">
+      <button class="btn sm" id="btnExportProject" title="Зберегти проєкт файлом">↓ Проєкт .json</button>
+      <button class="btn sm" id="btnImportProject" title="Відкрити проєкт із файлу">↑ Відкрити .json</button>
+      <input type="file" id="projectInput" accept="application/json,.json" hidden>
+    </div>
+  </aside>
+
+  <section class="stage" id="stage">
+    <div class="stage-inner" id="stageInner">
+      <div class="page-wrap" id="pageWrap">
+        <canvas id="canvas" aria-label="Сторінка зошита"></canvas>
+        <textarea id="editor" class="editor" spellcheck="false" autocapitalize="sentences" aria-label="Редагування тексту"></textarea>
+      </div>
+    </div>
+    <div class="stage-panel" id="stageEmpty" hidden>
+      <h3>Сторінка порожня</h3>
+      <p>Клікніть по рядку чи клітинці — і друкуйте. Або завантажте фото свого зошита, щоб писати поверх нього.</p>
+      <div class="row">
+        <button class="btn sm primary" id="emptyBg">Завантажити сторінку</button>
+        <button class="btn sm" id="emptyPages">Додати сторінку</button>
+      </div>
+    </div>
+   
+ <button class="ai-fab" id="aiFab" type="button" title="Аішка — помічниця з письма" aria-label="Відкрити Аішку">
+ <span class="ai-fab-ico" aria-hidden="true">✍</span>
+ <span class="ai-fab-txt">Аішка</span>
+ </button>
+
+ <section class="ai-dock" id="aiDock" hidden aria-label="Аішка — помічниця з письма">
+ <header class="ai-head">
+ <span class="ai-ava" aria-hidden="true">✍</span>
+ <div class="ai-who"><b>Аішка</b><span id="aiMode">помічниця з письма</span></div>
+ <button class="icon-btn ai-gear" id="aiGear" type="button" title="Ключ і модель" aria-label="Налаштування Аішки" aria-expanded="false">⚙</button>
+ <button class="icon-btn" id="aiClose" type="button" title="Закрити" aria-label="Закрити">✕</button>
+ </header>
+ <div class="ai-set" id="aiSet" hidden>
+ <label class="ai-set-lbl" for="aiKey">Ваш ключ Google AI Studio</label>
+ <input id="aiKey" class="ai-set-input" type="password" autocomplete="off" spellcheck="false" placeholder="Вставте свій ключ">
+ <a class="ai-set-link" href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">Отримати безкоштовний ключ у Google AI Studio ↗</a>
+ <div class="ai-set-row">
+ <select id="aiModel" class="ai-set-model" aria-label="Модель">
+ <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (швидка)</option>
+ <option value="gemini-flash-latest">gemini-flash-latest</option>
+ <option value="gemini-3.5-flash">gemini-3.5-flash (розумніша)</option>
+ <option value="gemini-2.5-flash">gemini-2.5-flash</option>
+ </select>
+ <button class="btn sm" id="aiKeySave" type="button">Зберегти</button>
+ </div>
+ <p class="ai-set-note" id="aiKeyNote">Ключ зберігається лише у вашому браузері й нікуди не передається, крім Google Gemini. Без ключа Аішка працює локально.</p>
+ </div>
+ <div class="ai-setup" id="aiSetup" hidden>
+ <span class="ai-setup-ico" aria-hidden="true">🔑</span>
+ <div class="ai-setup-tx"><b>Свій ключ Gemini</b><span>Вставте свій ключ Google AI Studio — він лишиться тільки в цьому браузері.</span></div>
+ <button class="btn sm" id="aiSetupBtn" type="button">Додати</button>
+ </div>
+ <div class="ai-log" id="aiLog" role="log" aria-live="polite"></div>
+ <div class="ai-chips" id="aiChips"></div>
+ <div class="ai-compose">
+ <textarea id="aiInput" rows="1" placeholder="Надиктуйте текст або скажіть, що зробити…" aria-label="Повідомлення для Аішки" spellcheck="false"></textarea>
+ <button class="btn primary sm ai-send" id="aiSend" type="button" title="Надіслати (Enter)" aria-label="Надіслати">↑</button>
+ </div>
+ </section>
+ <div class="stage-hint" id="stageHint">
+      <span>Клікніть по рядку — і друкуйте</span>
+      <kbd>T</kbd><kbd>V</kbd><kbd>⌘Z</kbd>
+    </div>
+  </section>
+
+  <aside class="inspector" aria-label="Налаштування">
+    <div class="tabs" role="tablist">
+      <button class="tab" role="tab" data-tab="paper" aria-selected="true">Папір</button>
+      <button class="tab" role="tab" data-tab="text" aria-selected="false">Текст</button>
+      <button class="tab" role="tab" data-tab="font" aria-selected="false">Шрифт</button>
+      <button class="tab" role="tab" data-tab="photo" aria-selected="false">З фото</button>
+    </div>
+    <button class="sheet-close" id="sheetClose" type="button" aria-label="Закрити налаштування">⌄</button>
+    <div class="panels">
+
+      <!-- ПАПІР -->
+      <section class="panel on" data-panel="paper">
+        <div class="field">
+          <div class="field-head"><span>Тип паперу</span></div>
+          <div class="seg" id="paperSeg">
+            <button data-paper="grid" aria-pressed="true">Клітинка</button>
+            <button data-paper="lined" aria-pressed="false">Лінійка</button>
+            <button data-paper="dots" aria-pressed="false">Крапки</button>
+            <button data-paper="blank" aria-pressed="false">Чистий</button>
+          </div>
+        </div>
+
+        <label class="field"><span class="field-head"><span>Формат аркуша</span></span>
+          <select id="inFormat">
+            <option value="a4">A4 — 210 × 297 мм</option>
+            <option value="a5">A5 — 148 × 210 мм</option>
+            <option value="letter">Letter — 216 × 279 мм</option>
+          </select>
+        </label>
+
+        <label class="field">
+          <span class="field-head"><span id="lblCell">Клітинка</span><output id="valCell">5 мм</output></span>
+          <input type="range" id="rCell" min="3" max="14" step="0.5">
+        </label>
+
+        <div class="field">
+          <div class="field-head"><span>Лінії сітки</span><span class="val" id="valRule">—</span></div>
+          <div class="row">
+            <input type="range" id="rRuleW" min="0.5" max="3" step="0.1" aria-label="Товщина ліній">
+            <input type="color" id="inRuleColor" aria-label="Колір ліній">
+          </div>
+        </div>
+
+        <div class="row" style="justify-content:space-between">
+          <label class="chk"><input type="checkbox" id="chkRules"> Показувати сітку</label>
+          <label class="chk"><input type="checkbox" id="chkMargin"> Поле</label>
+        </div>
+
+        <div class="field">
+          <div class="field-head"><span>Поля сторінки</span><span class="val" id="valMargins">—</span></div>
+          <div class="row">
+            <label class="sr-only" for="rMarginX">Ліве поле</label>
+            <input type="range" id="rMarginX" min="2" max="45" step="0.5" aria-label="Ліве поле">
+            <label class="sr-only" for="rMarginY">Верхнє поле</label>
+            <input type="range" id="rMarginY" min="2" max="45" step="0.5" aria-label="Верхнє поле">
+          </div>
+          <p class="hint">Ліве поле задає початок рядків, верхнє — перший рядок.</p>
+        </div>
+
+        <div class="panel-title" style="margin-top:4px">Власна сторінка</div>
+        <div class="field">
+          <div class="row">
+            <button class="btn sm" id="btnBgFile" style="flex:1">🖼 Завантажити сторінку</button>
+            <button class="btn sm" id="btnBgClear" title="Прибрати фото сторінки">✕</button>
+          </div>
+          <input type="file" id="bgInput" accept="image/*" hidden>
+          <p class="hint" id="bgHint">Фото або скан сторінки стане тлом — текст ляже поверх.</p>
+        </div>
+        <div id="bgControls" style="display:none;flex-direction:column;gap:12px">
+          <div class="row">
+            <label class="field"><span class="field-head"><span>Вписування</span></span>
+              <select id="selBgFit">
+                <option value="cover">заповнити</option>
+                <option value="contain">вписати</option>
+                <option value="stretch">розтягнути</option>
+              </select>
+            </label>
+            <label class="field"><span class="field-head"><span>Поворот</span></span>
+              <select id="selBgRot">
+                <option value="0">0°</option><option value="90">90°</option><option value="180">180°</option><option value="270">270°</option>
+              </select>
+            </label>
+          </div>
+          <label class="field"><span class="field-head"><span>Яскравість</span><output id="valBright">100%</output></span>
+            <input type="range" id="rBgBright" min="60" max="160" step="1"></label>
+          <label class="field"><span class="field-head"><span>Контраст</span><output id="valContrast">100%</output></span>
+            <input type="range" id="rBgContrast" min="50" max="200" step="1"></label>
+          <label class="field"><span class="field-head"><span>Прозорість</span><output id="valBgOp">100%</output></span>
+            <input type="range" id="rBgOpacity" min="10" max="100" step="1"></label>
+          <label class="chk"><input type="checkbox" id="chkRulesOverBg"> Показувати сітку поверх фото</label>
+          <button class="btn sm" id="btnDetectRules">📐 Визначити лінійку з фото</button>
+        </div>
+      </section>
+
+      <!-- ТЕКСТ -->
+      <section class="panel" data-panel="text">
+        <div id="textEmpty" class="empty">
+          <span class="emoji">✍️</span>
+          <p><b>Клікніть по рядку</b> на сторінці — там з’явиться текст. Або виберіть уже написане, щоб змінити.</p>
+        </div>
+        <div id="textControls" style="display:none;flex-direction:column;gap:15px">
+          <div class="row">
+            <label class="field"><span class="field-head"><span>Рядок</span></span><input type="number" id="inRow" min="0" step="1"></label>
+            <label class="field"><span class="field-head"><span>Відступ</span></span><input type="number" id="inCol" min="0" step="1"></label>
+          </div>
+          <div class="field">
+            <div class="field-head"><span>Позиція рядка</span><span class="val" id="valPos">—</span></div>
+            <div class="row">
+              <button class="btn sm" data-nudge="up" aria-label="Рядок вище">▲</button>
+              <button class="btn sm" data-nudge="down" aria-label="Рядок нижче">▼</button>
+              <button class="btn sm" data-nudge="left" aria-label="Лівіше">◀</button>
+              <button class="btn sm" data-nudge="right" aria-label="Правіше">▶</button>
+              <button class="btn sm" id="btnEditText" style="margin-left:auto">✎ Редагувати</button>
+            </div>
+          </div>
+          <label class="field">
+            <span class="field-head"><span>Розмір шрифту</span><output id="valSize">24 px</output></span>
+            <input type="range" id="rSize" min="8" max="120" step="1">
+          </label>
+          <div class="row">
+            <button class="btn sm" id="btnFitRow" style="flex:1">↕ Підігнати під рядок</button>
+            <button class="btn sm" id="btnStepDown" aria-label="Менше">A−</button>
+            <button class="btn sm" id="btnStepUp" aria-label="Більше">A+</button>
+          </div>
+          <label class="field">
+            <span class="field-head"><span>Міжряддя тексту</span><output id="valGap">1.0</output></span>
+            <input type="range" id="rGap" min="0.7" max="2" step="0.05">
+          </label>
+          <div class="field">
+            <div class="field-head"><span>Ширина тексту</span><output id="valWidth">—</output></div>
+            <input type="range" id="rWidth" min="2" max="60" step="1">
+          </div>
+          <div class="field">
+            <div class="field-head"><span>Колір пасти</span></div>
+            <div class="swatches" id="swatches"></div>
+            <div class="row" style="margin-top:2px">
+              <input type="color" id="inColor" aria-label="Довільний колір">
+              <span class="hint" style="flex:1">або виберіть точний відтінок</span>
+            </div>
+          </div>
+          <div class="row" style="gap:8px">
+            <div class="seg icons" style="flex:1" id="alignSeg">
+              <button data-align="left" aria-pressed="true" title="Ліворуч" aria-label="Ліворуч"><span class="bars"><i></i><i></i><i></i></span></button>
+              <button data-align="center" aria-pressed="false" title="По центру" aria-label="По центру"><span class="bars"><i></i><i></i><i></i></span></button>
+              <button data-align="right" aria-pressed="false" title="Праворуч" aria-label="Праворуч"><span class="bars"><i></i><i></i><i></i></span></button>
+ <button data-align="justify" aria-pressed="false" title="По ширині" aria-label="По ширині"><span class="bars"><i></i><i></i><i></i></span></button>
+            </div>
+            <button class="btn sm" id="btnBold" aria-pressed="false" title="Жирний" style="font-weight:800">B</button>
+            <button class="btn sm" id="btnItalic" aria-pressed="false" title="Курсив" style="font-style:italic;font-family:Georgia,serif">I</button>
+          </div>
+          <div class="row" style="gap:8px">
+           <button class="btn sm" id="btnSplitLines" style="flex:1" title="Розбити абзац на окремі рядки — далі кожен рядок можна правити окремо">Розбити на рядки</button>
+          </div>
+          <p class="hint" style="margin:-4px 0 0">Alt+клік по рядку — правити лише цей рядок.</p>
+          <label class="field">
+            <span class="field-head"><span>Товщина лінії</span><output id="valStroke">0.0 px</output></span>
+            <input type="range" id="rStroke" min="0" max="2" step="0.1">
+          </label>
+          <label class="field">
+            <span class="field-head"><span>Натиск пера</span><output id="valOpacity">100%</output></span>
+            <input type="range" id="rOpacity" min="30" max="100" step="5">
+          </label>
+          <div class="row">
+            <button class="btn sm" id="btnDupBlock" style="flex:1">⧉ Дублювати</button>
+            <button class="btn sm" id="btnDelBlock" style="flex:1;color:var(--danger)">🗑 Видалити</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ШРИФТ -->
+      <section class="panel" data-panel="font">
+        <div class="field">
+          <div class="field-head"><span>Приклад тексту</span></div>
+          <input type="text" id="sampleInput" value="Життя — це зошит" maxlength="60">
+        </div>
+        <div class="font-search">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+          <input type="text" id="fontSearch" placeholder="Пошук шрифту…" aria-label="Пошук шрифту">
+        </div>
+        <div class="font-grid" id="fontGrid"></div>
+        <div class="field">
+          <label class="chk"><input type="checkbox" id="chkLink"> Зв’язки літер — письмо в одну лінію</label>
+          <div class="field-head" style="margin-top:10px"><span>Живість письма</span><output id="valLive">40%</output></div>
+          <input type="range" id="rLive" min="0" max="100" step="5">
+          <p class="hint">Зв’язки працюють для рукописних курсивних шрифтів (Прописи, Marck Script, Bad Script, Caveat…). «Живість» додає легку нерівність — як у людини.</p>
+        </div>
+
+        <div class="field">
+          <button class="btn sm" id="btnFontFile">＋ Завантажити свій шрифт (.ttf / .otf / .woff2)</button>
+          <input type="file" id="fontFileInput" accept=".ttf,.otf,.woff,.woff2,font/ttf,font/otf,font/woff,font/woff2" hidden>
+          <p class="hint">Усі вбудовані шрифти підтримують кирилицю. Свій шрифт зберігається, доки відкрита вкладка.</p>
+        </div>
+      </section>
+
+      <!-- З ФОТО -->
+      <section class="panel" data-panel="photo">
+        <p class="hint" style="margin:0">Завантажте фото свого письма — за нахилом, товщиною та зв’язністю літер підберемо найближчий шрифт, колір пасти й розмір рядка.</p>
+        <div class="dropzone" id="photoDrop" tabindex="0" role="button" aria-label="Завантажити фото письма">
+          <span class="ico" aria-hidden="true">📷</span>
+          <b>Фото зошита або почерку</b>
+          <p>Перетягніть файл або натисніть, щоб вибрати</p>
+        </div>
+        <input type="file" id="photoInput" accept="image/*" hidden>
+        <div id="photoResult" style="display:none;flex-direction:column;gap:12px"></div>
+      </section>
+
+    </div>
+  </aside>
+</main>
+
+<div class="modal" id="helpModal" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+  <div class="modal-card">
+    <h2 id="helpTitle">Як користуватися</h2>
+    <p>Це редактор, який малює рукописний текст на папері — власному або звичайному зошиті.</p>
+    <h3>Швидкий старт</h3>
+    <ul>
+      <li>Виберіть тип паперу у вкладці <b>Папір</b>: клітинка, лінійка, крапки.</li>
+      <li>Клікніть по рядку на сторінці — з’явиться текст, друкуйте прямо там.</li>
+      <li>Правити один рядок з абзацу: <b>Alt+клік</b> по рядку або кнопка <b>«Розбити на рядки»</b> — далі кожен рядок можна рухати, перефарбовувати й видаляти окремо.</li>
+      <li>Вирівнювання — на всю ширину сторінки: ліворуч, по центру, праворуч, <b>по ширині</b>.</li>
+      <li>Лапки й тире пишуться самі: « » стають „ “, а довге тире — коротким.</li>
+      <li>Рукописні шрифти з’єднують літери в одне письмо: у вкладці <b>Шрифт</b> є «Зв’язки літер» і повзунок <b>«Живість письма»</b> — він додає легку нерівність, як у людини.</li>
+      <li>Шрифт, розмір і колір пасти — у вкладках <b>Шрифт</b> та <b>Текст</b>.</li>
+      <li>Свої сторінки: <b>＋ Сторінки</b> у шапці або <b>Завантажити сторінку</b> у вкладці «Папір».</li>
+      <li>Фото почерку: вкладка <b>З фото</b> — підберемо схожий шрифт і колір.</li>
+ <li><b>Аішка</b> — кнопка «✍ Аішка» внизу сторінки: надиктуйте текст, і вона сама напише його на сторінках. А ще змінить шрифт, пасту, товщину, додасть сторінки — скажіть «допомога».</li>
+        <li>Скан зошита: перетягніть файл просто на сторінку — він стане тлом, а «Визначити лінійку» поставить сітку на справжні лінії.</li>
+        <li>Збереження: <b>Ctrl</b>+<b>S</b>, проєкт файлом — кнопки <b>.json</b> під списком сторінок.</li>
+    </ul>
+    <h3>Гарячі клавіші</h3>
+    <div class="kbd-list">
+      <kbd>T</kbd><span>писати (клік по рядку створює текст)</span>
+      <kbd>V</kbd><span>виділяти й перетягувати</span>
+      <kbd>Ctrl</kbd><kbd>Z</kbd><span>скасувати</span>
+      <kbd>Ctrl</kbd><kbd>Shift</kbd><kbd>Z</kbd><span>повторити</span>
+      <kbd>Ctrl</kbd><kbd>D</kbd><span>дублювати текст</span>
+      <kbd>Del</kbd><span>видалити вибране</span>
+      <kbd>↑ ↓ ← →</kbd><span>зсунути текст на рядок / клітинку</span>
+      <kbd>Shift</kbd><kbd>↑</kbd><span>зсунути на 5</span>
+      <kbd>+</kbd><kbd>−</kbd><span>розмір шрифту</span>
+      <kbd>Esc</kbd><span>завершити редагування</span>
+    </div>
+    <p style="margin-top:16px"><b>Порада.</b> Якщо ви завантажили фото сторінки, натисніть «Визначити лінійку з фото» — сітка автоматично стане на місце справжніх ліній, і текст ляже рівно.</p>
+    <div class="row" style="justify-content:flex-end;margin-top:16px">
+      <button class="btn primary" data-close-help>Зрозуміло</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="js/fonts.js"></script>
+<script src="js/photo.js"></script>
+<script src="js/render.js"></script>
+<script src="js/ai.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,8 @@
+node_modules/
+_preview/
+_mobile.html
+_logo.html
+_desktop.html
+.DS_Store
+Thumbs.db
+*.log
