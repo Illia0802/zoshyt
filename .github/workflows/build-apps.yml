@@ -30,7 +30,9 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAG: ${{ steps.tag.outputs.tag }}
-        run: gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --title "Зошит $TAG" --notes "Застосунки для комп’ютера й телефона: Windows, macOS, Linux, Android."
+        run: |
+          gh release view "$TAG" >/dev/null 2>&1 ||
+          gh release create "$TAG" --title "Зошит $TAG" --notes "Застосунки для комп’ютера й телефона: Windows, macOS, Linux, Android."
 
   desktop:
     needs: release
@@ -74,6 +76,8 @@ jobs:
           distribution: temurin
           java-version: '21'
       - uses: android-actions/setup-android@v3
+      - name: Ліцензії SDK
+        run: yes | sdkmanager --licenses >/dev/null 2>&1 || true
       - name: Платформа Android
         run: sdkmanager --install 'platforms;android-37' 'build-tools;37.0.0' || true
       - name: Залежності й збірка
