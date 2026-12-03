@@ -19,6 +19,14 @@ html = html.replace(/<script src="([^"]+)"><\/script>/g, (m, src) => {
 
 fs.writeFileSync(path.join(ROOT, 'index.html'), html);
 
+// статичні файли застосунку (PWA): манифест, service worker, іконки
+const PWA = path.join(SRC, 'pwa');
+fs.mkdirSync(path.join(ROOT, '_preview'), { recursive: true });
+fs.readdirSync(PWA).forEach((f) => {
+ fs.copyFileSync(path.join(PWA, f), path.join(ROOT, f));
+ fs.copyFileSync(path.join(PWA, f), path.join(ROOT, '_preview', f));
+});
+
 // полегшена копія для попереднього перегляду в застосунку (без вбудованих шрифтів)
 const fonts = fs.readFileSync(path.join(SRC, 'assets/fonts.css'), 'utf8');
 const light = html.replace(fonts, '/* шрифти підвантажуються окремим файлом у повній версії */');

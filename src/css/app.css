@@ -349,3 +349,9 @@ input[type=color]::-webkit-color-swatch-wrapper{padding:0}
   .toast{bottom:auto;top:8px}
 }
 @media print{.ai-fab,.ai-dock{display:none!important}}
+/* застосунок: кнопка «Встановити» й кроки в довідці */
+#btnInstall[hidden]{display:none}
+#btnInstall svg{width:16px;height:16px;flex:0 0 auto}
+.install-steps{margin:6px 0 0;padding-left:20px}
+.install-steps li{margin:5px 0}
+#installDone{color:#2f6b46;font-weight:600}

@@ -2577,7 +2577,57 @@ check('скасування прибирає фігуру', snapshot() === inkSn
     });
   }
 
-  async function init() {
+  /* ---------- застосунок (PWA) ---------- */
+var pwaPrompt = null, pwaUpdated = false;
+function isStandalone() {
+ return !!((window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true);
+}
+function isIos() { return /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); }
+function initPwa() {
+ var btn = $('#btnInstall'), help = $('#installHelp'), done = $('#installDone');
+ var installed = isStandalone();
+ var hadController = !!(navigator.serviceWorker && navigator.serviceWorker.controller);
+ if (installed) {
+  if (done) done.hidden = false;
+  if (help) help.textContent = 'Застосунок уже встановлено';
+ }
+ if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+  navigator.serviceWorker.register('sw.js').catch(function () {});
+  navigator.serviceWorker.addEventListener('controllerchange', function () {
+   if (!hadController) { hadController = true; return; }
+   if (pwaUpdated) return;
+   pwaUpdated = true;
+   toast('Застосунок оновлено — перезавантажте сторінку');
+  });
+ }
+ window.addEventListener('beforeinstallprompt', function (e) {
+  e.preventDefault();
+  pwaPrompt = e;
+  if (!installed && btn) btn.hidden = false;
+ });
+ window.addEventListener('appinstalled', function () {
+  pwaPrompt = null;
+  if (btn) btn.hidden = true;
+  if (done) done.hidden = false;
+  toast('Готово! «Зошит» уже серед застосунків');
+ });
+ if (!btn) return;
+ if (!installed && isIos()) btn.hidden = false;
+ btn.addEventListener('click', function () {
+  if (pwaPrompt) {
+   var p = pwaPrompt;
+   pwaPrompt = null;
+   p.prompt();
+   p.userChoice.then(function () { btn.hidden = true; });
+   return;
+  }
+  $('#helpModal').classList.add('on');
+  var sec = $('#installHelp');
+  if (sec && sec.scrollIntoView) sec.scrollIntoView({ block: 'center' });
+ });
+}
+
+async function init() {
     canvas = $('#canvas');
     ctx = canvas.getContext('2d');
     pageWrap = $('#pageWrap');
@@ -2625,9 +2675,10 @@ check('скасування прибирає фігуру', snapshot() === inkSn
     sync();
     syncInk();
  canvas.style.cursor = 'text';
+ initPwa();
   }
 
-  NB.app = { S: S, buildPageList: buildPageList, saveSoon: saveSoon, applyFont: applyFont, render: render, sync: sync, init: init, selfTest: selfTest, debugEditor: debugEditor, aiSend: aiSendText, aiOpen: aiOpenPanel };
+  NB.app = { S: S, buildPageList: buildPageList, saveSoon: saveSoon, applyFont: applyFont, render: render, sync: sync, init: init, selfTest: selfTest, debugEditor: debugEditor, aiSend: aiSendText, aiOpen: aiOpenPanel, pwa: { installed: isStandalone, canInstall: function () { return !!pwaPrompt; } } };
 
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', init);
