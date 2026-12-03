@@ -1920,9 +1920,19 @@ function live() {
 
 /* ---------- геометрія ---------- */
 
-function ellipsePts(cx, cy, rx, ry) {
-  var pts = [], n = 46;
-  for (var i = 0; i <= n; i++) { var a = i / n * Math.PI * 2; pts.push([cx + Math.cos(a) * rx, cy + Math.sin(a) * ry]); }
+function ellipsePts(cx, cy, rx, ry, seed) {
+  var n = 54, s0 = (seed || 7) | 0;
+ var ph = rnd(s0 + 1) * Math.PI * 2;
+ var a0 = rnd(s0 + 2) * Math.PI * 2, tilt = (rnd(s0 + 3) - 0.5) * 0.18;
+ var ca = Math.cos(tilt), sa = Math.sin(tilt);
+ var pts = [];
+  for (var i = 0; i <= n; i++) {
+  var u = i / n, a = a0 + u * (Math.PI * 2 + 0.26);
+  var wob = 1 + 0.022 * Math.sin(3 * a + ph) + 0.009 * Math.sin(7 * a + ph * 2);
+  var tail = u > 0.88 ? 1 + (u - 0.88) * 0.3 : 1;
+  var ex = Math.cos(a) * rx * wob * tail, ey = Math.sin(a) * ry * wob * tail;
+  pts.push([cx + ex * ca - ey * sa, cy + ex * sa + ey * ca]);
+ }
   return pts;
 }
 function quadPts(p0, c, p1, n) {
@@ -1960,7 +1970,7 @@ function localShape(kind, L, h) {
   } else if (kind === 'lamp' || kind === 'ammeter' || kind === 'voltmeter') {
     var r = Math.min(h * 0.55, L * 0.3);
     var cx = L / 2;
-    paths.push([[0, 0], [cx - r, 0]], [[cx + r, 0], [L, 0]], ellipsePts(cx, 0, r, r));
+    paths.push([[0, 0], [cx - r, 0]], [[cx + r, 0], [L, 0]], ellipsePts(cx, 0, r, r, (L * 17 + h * 11) | 0));
     if (kind === 'lamp') {
       var q = r * 0.62;
       paths.push([[cx - q, -q], [cx + q, q]], [[cx + q, -q], [cx - q, q]]);
@@ -2001,7 +2011,7 @@ function screenShape(kind, x1, y1, x2, y2) {
   if (kind === 'rect') {
     paths.push([[bx, by], [bx + w, by], [bx + w, by + h], [bx, by + h], [bx, by]]);
   } else if (kind === 'circle') {
-    paths.push(ellipsePts(cx, cy, w / 2, h / 2));
+    paths.push(ellipsePts(cx, cy, w / 2, h / 2, (Math.abs(x1) * 19 + Math.abs(y1) * 31 + Math.abs(x2) * 7 + Math.abs(y2) * 13) | 0));
   } else if (kind === 'axes') {
     var hx = x2, hy = y1, vy = y2;
     paths.push([[x1, y1], [hx, hy]], [[x1, y1], [x1, vy]]);
@@ -2063,13 +2073,51 @@ function geom(st) {
 
 function jitter(pts, seed, amp) {
   var out = new Array(pts.length), n = pts.length / 2;
+ var ph = rnd(seed + 3) * Math.PI * 2;
+ var bow = amp * (0.7 + rnd(seed + 5) * 0.9);
+ var wave = 1 + (rnd(seed + 9) * 2.2 | 0);
   for (var i = 0; i < n; i++) {
     var jx = (rnd(seed + i * 131) - 0.5) * amp;
     var jy = (rnd(seed + i * 197 + 17) - 0.5) * amp;
-    out[i * 2] = pts[i * 2] + jx;
-    out[i * 2 + 1] = pts[i * 2 + 1] + jy;
+    var t = n > 1 ? i / (n - 1) : 0;
+ var pv = i > 0 ? i - 1 : 0, nx = i < n - 1 ? i + 1 : n - 1;
+ var tx = pts[nx * 2] - pts[pv * 2], ty = pts[nx * 2 + 1] - pts[pv * 2 + 1];
+ var len = Math.sqrt(tx * tx + ty * ty) || 1;
+ var off = Math.sin(t * Math.PI * wave + ph) * bow * Math.sin(Math.PI * t);
+ out[i * 2] = pts[i * 2] + jx - ty / len * off;
+    out[i * 2 + 1] = pts[i * 2 + 1] + jy + tx / len * off;
   }
   return out;
+}
+
+/* штрих «з натиском»: ширина трохи гуляє вздовж лінії, як у ручки */
+function inkTrace(ctx, pts, sharp, w, seed) {
+ var n = pts.length;
+ if (n < 4) {
+  if (n === 2) { ctx.beginPath(); ctx.arc(pts[0], pts[1], 0.8, 0, Math.PI * 2); ctx.fill(); }
+  return;
+ }
+ var ph = rnd(seed + 41) * Math.PI * 2;
+ for (var i = 0; i < n - 2; i += 12) {
+  var end = Math.min(n, i + 16);
+  ctx.beginPath();
+  ctx.moveTo(pts[i], pts[i + 1]);
+  var j;
+  if (end - i > 6 && !sharp) {
+   for (j = i + 2; j < end - 2; j += 2) {
+    ctx.quadraticCurveTo(pts[j], pts[j + 1], (pts[j] + pts[j + 2]) / 2, (pts[j + 1] + pts[j + 3]) / 2);
+   }
+  } else {
+   for (j = i + 2; j < end; j += 2) ctx.lineTo(pts[j], pts[j + 1]);
+  }
+  ctx.lineTo(pts[end - 2], pts[end - 1]);
+  var k = 0.8 + 0.2 * (0.5 + 0.5 * Math.sin(ph + i * 0.09)) + 0.05 * rnd(seed + i * 29);
+  if (i === 0) k *= 0.84;
+  if (end >= n) k *= 0.88;
+  ctx.lineWidth = Math.max(0.5, w * k);
+  ctx.stroke();
+  if (end >= n) break;
+ }
 }
 
 function trace(ctx, pts, dash, sharp) {
@@ -2109,15 +2157,41 @@ function drawText(ctx, t, color) {
   ctx.restore();
 }
 
+/* легкий нахил усієї фігури — як коли її ставлять від руки */
+function handShape(g, st) {
+ var x1 = num(st.x1), y1 = num(st.y1), x2 = num(st.x2), y2 = num(st.y2);
+ var rs = (Math.abs(x1) * 17 + Math.abs(y1) * 31 + Math.abs(x2) * 7 + Math.abs(y2) * 13) | 0;
+ var ang = (rnd(rs + 3) - 0.5) * 0.05;
+ if (Math.abs(ang) < 0.004) return;
+ var cr = Math.cos(ang), sr = Math.sin(ang), mx = (x1 + x2) / 2, my = (y1 + y2) / 2, i, j, vx, vy;
+ for (i = 0; i < g.paths.length; i++) {
+  var pa = g.paths[i];
+  for (j = 0; j + 1 < pa.length; j += 2) {
+   vx = pa[j] - mx; vy = pa[j + 1] - my;
+   pa[j] = mx + vx * cr - vy * sr;
+   pa[j + 1] = my + vx * sr + vy * cr;
+  }
+ }
+ for (i = 0; i < g.dots.length; i++) {
+  vx = g.dots[i][0] - mx; vy = g.dots[i][1] - my;
+  g.dots[i][0] = mx + vx * cr - vy * sr;
+  g.dots[i][1] = my + vx * sr + vy * cr;
+ }
+ for (i = 0; i < g.texts.length; i++) g.texts[i].angle += ang;
+}
+
 function drawStroke(ctx, st) {
   if (!st) return;
   var g = geom(st);
   if (!g.paths.length && !g.texts.length) return;
-  var seed = (st.s || 1) | 0;
+  if (st.t === 'f') handShape(g, st);
+ var seed = (st.s || 1) | 0;
   var w = Math.max(0.7, num(st.w) || 2);
   var color = st.c || '#1f3a6e';
   var hand = live();
-  var amp = (0.35 + hand * 0.9) * (0.5 + w * 0.16) + (st.t === 'p' ? 0.15 : 0.35);
+  var amp = st.t === 'p'
+  ? (0.25 + hand * 0.7) * (0.5 + w * 0.12) + 0.1
+  : (1.35 + hand * 2.0) * (0.55 + w * 0.1) + 0.5;
   ctx.save();
   ctx.strokeStyle = color;
   ctx.fillStyle = color;
@@ -2129,11 +2203,13 @@ function drawStroke(ctx, st) {
   for (i = 0; i < g.paths.length; i++) {
     if (!g.paths[i] || g.paths[i].length < 2) continue;
     jp = jitter(g.paths[i], seed + i * 977, amp);
-    trace(ctx, jp, g.dash, g.sharp);
+    ctx.lineWidth = w;
+ if (g.dash) trace(ctx, jp, g.dash, g.sharp); else inkTrace(ctx, jp, g.sharp, w, seed + i * 977);
     if (st.t === 'f' && w >= 1.2) {
-      ctx.globalAlpha = 0.34;
+      ctx.globalAlpha = 0.4;
       ctx.lineWidth = Math.max(0.6, w * 0.75);
-      trace(ctx, jitter(g.paths[i], seed + i * 977 + 53, amp * 1.7), g.dash, g.sharp);
+      var jp2 = jitter(g.paths[i], seed + i * 977 + 53, amp * 1.5);
+ if (g.dash) trace(ctx, jp2, g.dash, g.sharp); else inkTrace(ctx, jp2, g.sharp, Math.max(0.6, w * 0.72), seed + i * 977 + 53);
       ctx.globalAlpha = 1;
       ctx.lineWidth = w;
     }
